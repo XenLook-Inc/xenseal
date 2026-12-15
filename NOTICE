@@ -1,0 +1,13 @@
+XenSeal
+Copyright (c) 2026 XenLook
+
+This product is licensed under either of the Apache License, Version 2.0
+(LICENSE-APACHE) or the MIT license (LICENSE-MIT), at your option.
+
+The XenLook name and the XenLook logo (web/www/brand/, web/www/favicon.svg)
+are owned by XenLook. They are not licensed under the Apache-2.0 or MIT
+licenses above. You may not use them to suggest that a modified version or a
+derived product is made or endorsed by XenLook.
+
+tests/data/rfc10073.json contains test vectors from the IETF LAMPS working
+group; see tests/data/LICENSE-IETF.txt for their BSD license text.

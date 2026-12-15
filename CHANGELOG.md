@@ -1,0 +1,42 @@
+# Changelog
+
+All notable changes to this project are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project
+uses [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+## [0.1.0]
+
+### Added
+
+- `composite`: RFC 10073 composite signatures for one algorithm,
+  `id-MLDSA65-Ed25519-SHA512` (ML-DSA-65 + Ed25519, raw key and signature
+  formats), tested against the official IETF LAMPS test vectors.
+- `seal`: version 1 detached seals (JSON) over content of any size, covering
+  content length, SHA-512, optional name and media type, signer fingerprint
+  and claimed signing time.
+- `pkix`: RFC 10073 key encodings, `SubjectPublicKeyInfo` and PKCS#8, as
+  DER or PEM, checked against the certificate and PKCS#8 key in the official
+  vectors.
+- Seals can carry an RFC 3161 timestamp token over SHA-512 of the seal
+  signature (`Seal::timestamp_imprint`, `Seal::with_timestamp`). xenseal
+  checks the token's structure and binding only; the TSA's signature is left
+  to the caller, so an unverified token proves nothing.
+- Test vectors in `tests/vectors.json`, and known-answer tests against
+  RFC 8032 (Ed25519) and the RFC 10073 vectors.
+- Randomized mutation tests for every parser.
+- Encrypted secret keys (`encryption` feature): PKCS#8 PBES2 with scrypt
+  and AES-256-CBC.
+- `verify_reader` stops reading one byte past the length recorded in the
+  seal.
+- `xenseal-cli`: the `xenseal` command (`keygen`, `sign`, `verify`,
+  `inspect`, `pubkey`, `timestamp`) with plain-language results and exit
+  codes 0/1/2.
+- `web/`: a local, offline single-page app (WebAssembly) to create keys,
+  sign and verify files.
+- Release workflow: binaries for Linux, macOS and Windows with `SHA256SUMS`
+  and a GitHub build-provenance attestation.
+
+[Unreleased]: https://github.com/XenLook-Inc/xenseal/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/XenLook-Inc/xenseal/releases/tag/v0.1.0

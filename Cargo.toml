@@ -1,0 +1,40 @@
+[workspace]
+members = ["cli", "web"]
+
+[package]
+name = "xenseal"
+version = "0.1.0"
+authors = ["XenLook"]
+edition = "2021"
+rust-version = "1.89"
+description = "Long-lived post-quantum signatures: RFC 10073 composite ML-DSA-65 + Ed25519, and detached seals for files"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/XenLook-Inc/xenseal"
+readme = "README.md"
+keywords = ["post-quantum", "ml-dsa", "ed25519", "composite", "signature"]
+categories = ["cryptography"]
+include = ["/src/**", "/tests/**", "/examples/**", "/README.md", "/SECURITY.md", "/CHANGELOG.md", "/LICENSE-MIT", "/LICENSE-APACHE", "/NOTICE"]
+
+[dependencies]
+base64 = { version = "0.22", default-features = false, features = ["alloc"] }
+ed25519-dalek = { version = "3.0.0", default-features = false, features = ["fast", "zeroize"] }
+getrandom = { version = "0.4", features = ["sys_rng"] }
+pkcs8 = { version = "0.11", optional = true, default-features = false, features = ["encryption", "pem", "getrandom"] }
+ml-dsa = { version = "0.1.3", default-features = false, features = ["alloc", "rand_core", "zeroize"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.11"
+zeroize = "1.7"
+
+[features]
+# Passphrase-encrypted PKCS#8 secret keys (PBES2: scrypt + AES-256-CBC).
+encryption = ["dep:pkcs8"]
+
+[dev-dependencies]
+hex = "0.4"
+
+# scrypt is far too slow unoptimised; keep debug test runs fast.
+[profile.dev.package.scrypt]
+opt-level = 3
+[profile.dev.package.sha2]
+opt-level = 3

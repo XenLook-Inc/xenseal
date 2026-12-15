@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>XenSeal by XenLook — post-quantum file signatures</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="bg" aria-hidden="true"></div>
+<main class="shell">
+  <header class="top">
+    <div class="brand">
+      <a class="maker" href="https://xenlook.com" rel="noopener noreferrer" target="_blank" aria-label="XenLook">
+        <img class="lockup lockup-light" src="brand/xenlook-lockup-light.svg" alt="XenLook" width="2497" height="546">
+        <img class="lockup lockup-dark" src="brand/xenlook-lockup-dark.svg" alt="" aria-hidden="true" width="2497" height="546">
+      </a>
+      <span class="brand-rule" aria-hidden="true"></span>
+      <div>
+        <h1>XenSeal</h1>
+        <p class="tag" data-i18n="tagline">Post-quantum file signatures</p>
+      </div>
+    </div>
+    <div class="top-right">
+      <span class="local" title="" data-i18n-title="local_title"><span class="dot"></span><span data-i18n="local">Runs locally</span></span>
+      <div class="lang" role="group" aria-label="Language">
+        <button type="button" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" data-lang="ko" aria-pressed="false">한국어</button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button role="tab" id="tab-verify" aria-controls="p-verify" aria-selected="true" data-i18n="tab_verify">Verify</button>
+    <button role="tab" id="tab-sign" aria-controls="p-sign" aria-selected="false" data-i18n="tab_sign">Sign</button>
+    <button role="tab" id="tab-keys" aria-controls="p-keys" aria-selected="false" data-i18n="tab_keys">Keys</button>
+    <span class="tab-ink" aria-hidden="true"></span>
+  </nav>
+
+  <!-- VERIFY -->
+  <section class="panel" id="p-verify" role="tabpanel" aria-labelledby="tab-verify">
+    <p class="lead" data-i18n="verify_lead">Drop the file, its seal and the signer's public key. Drop all three at once if you like — xenseal sorts them.</p>
+    <div class="drops three">
+      <label class="drop" data-slot="file">
+        <input type="file" hidden>
+        <span class="ico"></span>
+        <span class="dl" data-i18n="slot_file">File</span>
+        <span class="dv" data-i18n="slot_empty">Drop or choose</span>
+      </label>
+      <label class="drop" data-slot="seal">
+        <input type="file" accept=".json,application/json" hidden>
+        <span class="ico"></span>
+        <span class="dl" data-i18n="slot_seal">Seal (.xenseal.json)</span>
+        <span class="dv" data-i18n="slot_empty">Drop or choose</span>
+      </label>
+      <label class="drop" data-slot="pub">
+        <input type="file" accept=".pub,.pem,.txt" hidden>
+        <span class="ico"></span>
+        <span class="dl" data-i18n="slot_pub">Public key (.pub)</span>
+        <span class="dv" data-i18n="slot_empty">Drop or choose</span>
+      </label>
+    </div>
+    <div class="actions">
+      <button class="btn primary" id="do-verify" disabled data-i18n="btn_verify">Verify</button>
+      <button class="btn ghost" id="clear-verify" data-i18n="btn_clear">Clear</button>
+    </div>
+    <div id="verify-out" class="out" aria-live="polite"></div>
+  </section>
+
+  <!-- SIGN -->
+  <section class="panel" id="p-sign" role="tabpanel" aria-labelledby="tab-sign" hidden>
+    <p class="lead" data-i18n="sign_lead">Choose a file and your secret key. Nothing is uploaded — the seal downloads to your computer.</p>
+    <div class="drops two">
+      <label class="drop" data-slot="sfile">
+        <input type="file" hidden>
+        <span class="ico"></span>
+        <span class="dl" data-i18n="slot_file">File</span>
+        <span class="dv" data-i18n="slot_empty">Drop or choose</span>
+      </label>
+      <label class="drop" data-slot="key">
+        <input type="file" accept=".key,.pem,.txt" hidden>
+        <span class="ico"></span>
+        <span class="dl" data-i18n="slot_key">Secret key (.key)</span>
+        <span class="dv" data-i18n="slot_empty">Drop or choose</span>
+      </label>
+    </div>
+    <div class="field" id="sign-pass-row" hidden>
+      <label for="sign-pass" data-i18n="passphrase">Passphrase</label>
+      <input id="sign-pass" type="password" autocomplete="current-password">
+    </div>
+    <label class="check"><input type="checkbox" id="sign-name" checked> <span data-i18n="record_name">Record the file name in the seal</span></label>
+    <div class="actions">
+      <button class="btn primary" id="do-sign" disabled data-i18n="btn_sign">Sign</button>
+      <button class="btn ghost" id="clear-sign" data-i18n="btn_clear">Clear</button>
+    </div>
+    <div id="sign-out" class="out" aria-live="polite"></div>
+  </section>
+
+  <!-- KEYS -->
+  <section class="panel" id="p-keys" role="tabpanel" aria-labelledby="tab-keys" hidden>
+    <p class="lead" data-i18n="keys_lead">Create a key pair. Share the public key; keep the secret key to yourself.</p>
+    <div class="field">
+      <label for="kg-pass" data-i18n="passphrase_new">Passphrase (recommended, 8+ characters)</label>
+      <input id="kg-pass" type="password" autocomplete="new-password">
+    </div>
+    <div class="field">
+      <label for="kg-pass2" data-i18n="passphrase_again">Passphrase again</label>
+      <input id="kg-pass2" type="password" autocomplete="new-password">
+    </div>
+    <div class="actions">
+      <button class="btn primary" id="do-keygen" data-i18n="btn_keygen">Create key pair</button>
+    </div>
+    <div id="keys-out" class="out" aria-live="polite"></div>
+    <hr>
+    <p class="lead small" data-i18n="fp_lead">Check a key's fingerprint:</p>
+    <div class="drops one">
+      <label class="drop" data-slot="fpkey">
+        <input type="file" accept=".pub,.pem,.txt" hidden>
+        <span class="ico"></span>
+        <span class="dl" data-i18n="slot_pub">Public key (.pub)</span>
+        <span class="dv" data-i18n="slot_empty">Drop or choose</span>
+      </label>
+    </div>
+    <div id="fp-out" class="out" aria-live="polite"></div>
+  </section>
+
+  <footer class="foot">
+    <div class="foot-row">
+      <span data-i18n="foot_alg">ML-DSA-65 + Ed25519 composite signature, RFC 10073</span>
+      <span class="sep">·</span>
+      <span data-i18n="foot_audit">Not independently audited</span>
+      <span class="sep">·</span>
+      <a href="https://github.com/XenLook-Inc/xenseal" rel="noopener noreferrer" target="_blank">GitHub</a>
+    </div>
+    <div class="foot-row copy">
+      <span>© 2026 <a href="https://xenlook.com" rel="noopener noreferrer" target="_blank">XenLook</a>.</span>
+      <span data-i18n="foot_license">Code licensed under MIT or Apache-2.0. The XenLook name and logo are not covered by that license.</span>
+    </div>
+  </footer>
+</main>
+<div class="pagedrop" aria-hidden="true"><span data-i18n="drop_here">Drop files</span></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
