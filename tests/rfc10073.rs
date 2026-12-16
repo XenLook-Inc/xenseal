@@ -126,7 +126,7 @@ fn tlv(der: &[u8]) -> (u8, &[u8], &[u8], &[u8]) {
         n if n < 0x80 => (n as usize, 2),
         0x81 => (der[2] as usize, 3),
         0x82 => (((der[2] as usize) << 8) | der[3] as usize, 4),
-        other => panic!("unsupported DER length byte {other:#x}"),
+        _ => panic!("unsupported DER length form"),
     };
     (
         tag,
