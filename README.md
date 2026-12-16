@@ -98,10 +98,24 @@ that must stay verifiable for years is where it matters.
 curl -fsSL https://xenlook-inc.github.io/xenseal/install.sh | sh
 # Windows (PowerShell)
 irm https://xenlook-inc.github.io/xenseal/install.ps1 | iex
+# Homebrew (macOS / Linux)
+brew install xenlook-inc/tap/xenseal
+# Node.js, no global install (any OS)
+npx xenseal --version
 # or, with Rust 1.89+: cargo install xenseal-cli
 ```
 
 No install at all: [open the web app](https://xenlook-inc.github.io/xenseal/).
+
+In GitHub Actions, [`XenLook-Inc/setup-xenseal@v1`](https://github.com/XenLook-Inc/setup-xenseal)
+installs XenSeal and can verify seals in the same step:
+
+```yaml
+- uses: XenLook-Inc/setup-xenseal@v1
+  with:
+    verify: dist/app.tar.gz
+    public-key: keys/release.pub
+```
 
 ```console
 $ xenseal keygen                   # once; asks for a passphrase
