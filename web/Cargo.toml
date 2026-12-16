@@ -1,7 +1,7 @@
 [package]
 name = "xenseal-web"
 version = "0.1.0"
-authors = ["XenLook"]
+authors = ["XenLook", "Hyunwoo Nam"]
 edition = "2021"
 rust-version = "1.89"
 description = "Browser UI for xenseal (WebAssembly). Not published."

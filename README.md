@@ -557,6 +557,13 @@ See [SECURITY.md](SECURITY.md). Please do not open a public issue.
 Rust **1.89**, set by the `keccak` 0.2 dependency (used by `ml-dsa`). CI
 tests it.
 
+## Credits
+
+* Producing, planning, design and review: **Hyunwoo Nam (Prof.)**, XenLook
+* Coding: **Claude Opus 5.5** (Anthropic), under that direction
+
+Details in [AUTHORS.md](AUTHORS.md).
+
 ## License
 
 Licensed under either of [Apache License, Version 2.0](LICENSE-APACHE) or

@@ -8,6 +8,7 @@
   "engines": { "node": ">=18" },
   "license": "MIT OR Apache-2.0",
   "author": "XenLook",
+  "contributors": ["Hyunwoo Nam (producing, planning, design, review)", "Claude Opus 5.5 by Anthropic (coding)"],
   "homepage": "https://github.com/XenLook-Inc/xenseal",
   "repository": { "type": "git", "url": "git+https://github.com/XenLook-Inc/xenseal.git" },
   "bugs": { "url": "https://github.com/XenLook-Inc/xenseal/issues" },

@@ -4,7 +4,7 @@ members = ["cli", "web"]
 [package]
 name = "xenseal"
 version = "0.1.0"
-authors = ["XenLook"]
+authors = ["XenLook", "Hyunwoo Nam"]
 edition = "2021"
 rust-version = "1.89"
 description = "Long-lived post-quantum signatures: RFC 10073 composite ML-DSA-65 + Ed25519, and detached seals for files"
@@ -13,7 +13,7 @@ repository = "https://github.com/XenLook-Inc/xenseal"
 readme = "README.md"
 keywords = ["post-quantum", "ml-dsa", "ed25519", "composite", "signature"]
 categories = ["cryptography"]
-include = ["/src/**", "/tests/**", "/examples/**", "/README.md", "/SECURITY.md", "/CHANGELOG.md", "/LICENSE-MIT", "/LICENSE-APACHE", "/NOTICE"]
+include = ["/src/**", "/tests/**", "/examples/**", "/README.md", "/SECURITY.md", "/CHANGELOG.md", "/LICENSE-MIT", "/LICENSE-APACHE", "/NOTICE", "/AUTHORS.md"]
 
 [dependencies]
 base64 = { version = "0.22", default-features = false, features = ["alloc"] }
