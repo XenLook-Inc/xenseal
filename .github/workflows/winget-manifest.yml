@@ -1,0 +1,48 @@
+name: winget manifest
+
+# Validates the winget manifest in packaging/winget and installs XenSeal from it
+# on a fresh Windows runner, the same checks the winget-pkgs PR template asks for.
+
+on:
+  push:
+    branches: [main]
+    paths: ["packaging/winget/**", ".github/workflows/winget-manifest.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-and-install:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: winget version
+        run: winget --version
+      - name: Validate
+        run: |
+          $m = Get-ChildItem -Directory packaging/winget/manifests/x/XenLook/XenSeal | Sort-Object Name | Select-Object -Last 1
+          winget validate --manifest $m.FullName
+          if ($LASTEXITCODE -ne 0) { throw "winget validate failed" }
+          "MANIFEST=$($m.FullName)" | Out-File -Append $env:GITHUB_ENV
+      - name: Install from the local manifest
+        run: |
+          winget settings --enable LocalManifestFiles
+          winget install --manifest $env:MANIFEST --accept-package-agreements --accept-source-agreements --disable-interactivity
+          if ($LASTEXITCODE -ne 0) { throw "winget install failed" }
+      - name: Sign and verify with the installed command
+        run: |
+          $env:Path = [Environment]::GetEnvironmentVariable('Path','User') + ';' + [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + "$env:LOCALAPPDATA\Microsoft\WinGet\Links"
+          xenseal --version
+          xenseal keygen --no-passphrase -d keys
+          Set-Content hello.txt 'hello'
+          xenseal sign -k keys\xenseal.key hello.txt
+          xenseal verify -p keys\xenseal.pub hello.txt
+          if ($LASTEXITCODE -ne 0) { throw 'verify failed' }
+          Add-Content hello.txt 'tampered'
+          xenseal verify -q -p keys\xenseal.pub hello.txt
+          if ($LASTEXITCODE -eq 0) { throw 'tampered file was accepted' }
+          $global:LASTEXITCODE = 0
+          Write-Host 'tampered file rejected as expected'
