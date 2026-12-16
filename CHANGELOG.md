@@ -14,11 +14,12 @@ uses [Semantic Versioning](https://semver.org/).
 - CycloneDX SBOM attached to releases and covered by `SHA256SUMS` and the
   provenance attestation.
 - OpenSSF Scorecard workflow and badge.
+- CodeQL static analysis (Rust and workflow files).
 - Docs: threat model, fuzzing, interop and release verification.
 
 ### Changed
 
-- All GitHub Actions are pinned to commit SHAs.
+- All GitHub Actions are pinned to commit SHAs; the interop container image is pinned by digest.
 
 ## [0.1.0]
 
