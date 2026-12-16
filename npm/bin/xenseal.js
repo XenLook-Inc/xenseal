@@ -62,7 +62,13 @@ async function ensureBinary() {
     const archive = path.join(tmp, `${name}.${ext}`);
     fs.writeFileSync(archive, buf);
     // bsdtar (macOS, Windows 10+) and GNU tar both read .tar.gz; bsdtar also reads .zip.
-    const r = spawnSync("tar", ["-xf", archive, "-C", tmp], { stdio: "inherit" });
+    // On Windows, run System32 tar.exe by absolute path so a tar.exe planted in the
+    // current directory or earlier on PATH is never picked up.
+    const tar =
+      process.platform === "win32"
+        ? path.join(process.env.SystemRoot || "C:\\Windows", "System32", "tar.exe")
+        : "tar";
+    const r = spawnSync(tar, ["-xf", archive, "-C", tmp], { stdio: "inherit", cwd: tmp });
     if (r.error || r.status !== 0) die(`could not unpack ${archive} with tar`);
     const out = path.join(tmp, "out");
     fs.renameSync(path.join(tmp, name), out);
