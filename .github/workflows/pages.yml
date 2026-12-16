@@ -3,7 +3,7 @@ name: web demo (GitHub Pages)
 on:
   push:
     branches: [main]
-    paths: ["web/**", "src/**", "Cargo.toml", "Cargo.lock", ".github/workflows/pages.yml"]
+    paths: ["web/**", "install.sh", "install.ps1", "src/**", "Cargo.toml", "Cargo.lock", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:
@@ -33,6 +33,7 @@ jobs:
         run: |
           wasm-pack build web --target web --out-dir www/pkg --release
           rm -f web/www/pkg/.gitignore web/www/pkg/package.json web/www/pkg/README.md
+          cp install.sh install.ps1 web/www/
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: web/www

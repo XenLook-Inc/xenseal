@@ -1,0 +1,82 @@
+name: install test
+
+# Runs the one-line installers on fresh GitHub runners, then signs and
+# verifies a file with the installed binary. This checks the published
+# release archives themselves, not a local build.
+
+on:
+  push:
+    branches: [main]
+    paths: ["install.sh", "install.ps1", ".github/workflows/install-test.yml"]
+  release:
+    types: [published]
+  workflow_dispatch:
+  schedule:
+    - cron: "41 5 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  unix:
+    name: install.sh (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm, macos-15-intel, macos-latest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install
+        run: sh install.sh
+      - name: Sign and verify
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          xenseal --version
+          xenseal keygen --no-passphrase -d keys
+          echo "hello" > hello.txt
+          xenseal sign -k keys/xenseal.key hello.txt
+          xenseal verify -p keys/xenseal.pub hello.txt
+          echo "tampered" >> hello.txt
+          if xenseal verify -q -p keys/xenseal.pub hello.txt; then
+            echo "tampered file was accepted"; exit 1
+          fi
+          echo "tampered file rejected as expected"
+
+  windows:
+    name: install.ps1 (${{ matrix.shell }})
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shell: [powershell, pwsh]
+    defaults:
+      run:
+        shell: ${{ matrix.shell }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install
+        run: Get-Content -Raw install.ps1 | Invoke-Expression
+      - name: Sign and verify
+        run: |
+          $exe = Join-Path $env:LOCALAPPDATA 'Programs\xenseal\xenseal.exe'
+          & $exe --version
+          & $exe keygen --no-passphrase -d keys
+          Set-Content hello.txt 'hello'
+          & $exe sign -k keys\xenseal.key hello.txt
+          & $exe verify -p keys\xenseal.pub hello.txt
+          if ($LASTEXITCODE -ne 0) { throw 'verify failed' }
+          Add-Content hello.txt 'tampered'
+          & $exe verify -q -p keys\xenseal.pub hello.txt
+          if ($LASTEXITCODE -eq 0) { throw 'tampered file was accepted' }
+          Write-Host 'tampered file rejected as expected'
+          $global:LASTEXITCODE = 0
+      - name: PATH was updated for new shells
+        run: |
+          $p = [Environment]::GetEnvironmentVariable('Path', 'User')
+          if (($p -split ';') -notcontains (Join-Path $env:LOCALAPPDATA 'Programs\xenseal')) { throw 'user PATH not updated' }
+          Write-Host 'user PATH contains the install dir'
