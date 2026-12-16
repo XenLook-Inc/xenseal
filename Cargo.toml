@@ -21,6 +21,10 @@ ed25519-dalek = { version = "3.0.0", default-features = false, features = ["fast
 getrandom = { version = "0.4", features = ["sys_rng"] }
 pkcs8 = { version = "0.11", optional = true, default-features = false, features = ["encryption", "pem", "getrandom"] }
 ml-dsa = { version = "0.1.3", default-features = false, features = ["alloc", "rand_core", "zeroize"] }
+# Optional ML-DSA-65 backends (see src/backend.rs). RustCrypto `ml-dsa`
+# above stays the default and is always built as the cross-check reference.
+libcrux-ml-dsa = { version = "0.0.13", optional = true, default-features = false, features = ["mldsa65"] }
+aws-lc-rs = { version = "1.20", optional = true, features = ["unstable"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 sha2 = "0.11"
@@ -29,6 +33,10 @@ zeroize = "1.7"
 [features]
 # Passphrase-encrypted PKCS#8 secret keys (PBES2: scrypt + AES-256-CBC).
 encryption = ["dep:pkcs8"]
+# Use Cryspen libcrux for ML-DSA-65 (pure Rust, wasm32 OK; needs Rust 1.88+).
+backend-libcrux = ["dep:libcrux-ml-dsa"]
+# Use AWS-LC for ML-DSA-65 (native targets only; non-FIPS build, see docs).
+backend-aws-lc = ["dep:aws-lc-rs"]
 
 [dev-dependencies]
 hex = "0.4"

@@ -46,8 +46,8 @@
 
 use core::fmt;
 
+use crate::backend;
 use ed25519_dalek::Signer as _;
-use ml_dsa::MlDsa65;
 use sha2::{Digest, Sha256, Sha512};
 use zeroize::Zeroizing;
 
@@ -163,7 +163,7 @@ fn sha512(msg: &[u8]) -> [u8; 64] {
 /// key fingerprint.
 pub struct KeyPair {
     secret: Zeroizing<[u8; SECRET_KEY_LEN]>,
-    mldsa: Box<ml_dsa::SigningKey<MlDsa65>>,
+    mldsa: backend::Signer,
     ed25519: ed25519_dalek::SigningKey,
     public: PublicKey,
 }
@@ -185,17 +185,16 @@ impl KeyPair {
     /// Every 64-byte string is a valid secret key. It must come from a
     /// cryptographically secure random source and be kept secret.
     pub fn from_secret_bytes(sk: &[u8; SECRET_KEY_LEN]) -> Self {
-        let xi: Zeroizing<ml_dsa::Seed> = Zeroizing::new(
-            ml_dsa::Seed::try_from(&sk[..32]).expect("first half of the secret key has 32 bytes"),
-        );
-        let mldsa = Box::new(ml_dsa::SigningKey::<MlDsa65>::from_seed(&xi));
+        let mut xi = Zeroizing::new([0u8; 32]);
+        xi.copy_from_slice(&sk[..32]);
+        let (mldsa, mldsa_pk) = backend::Signer::from_seed(&xi);
 
         let mut ed_secret = Zeroizing::new([0u8; 32]);
         ed_secret.copy_from_slice(&sk[32..]);
         let ed25519 = ed25519_dalek::SigningKey::from_bytes(&ed_secret);
 
         let mut pk = Vec::with_capacity(PUBLIC_KEY_LEN);
-        pk.extend_from_slice(mldsa.expanded_key().verifying_key().encode().as_slice());
+        pk.extend_from_slice(&mldsa_pk);
         pk.extend_from_slice(ed25519.verifying_key().as_bytes());
         let public = PublicKey::from_bytes(&pk)
             .expect("public key derived from a secret key is always valid");
@@ -252,13 +251,7 @@ impl KeyPair {
 
         // ML-DSA signing is hedged: fresh randomness is mixed into every
         // signature, as FIPS 204 recommends.
-        let mldsa = self
-            .mldsa
-            .expanded_key()
-            .sign_randomized(&m, LABEL, &mut getrandom::SysRng)
-            .map_err(|_| SignError::MlDsa)?
-            .encode()
-            .to_vec();
+        let mldsa = self.mldsa.sign(&m, LABEL).ok_or(SignError::MlDsa)?;
         debug_assert_eq!(mldsa.len(), MLDSA65_SIGNATURE_LEN);
         let ed25519 = self.ed25519.sign(&m).to_bytes();
 
@@ -286,7 +279,7 @@ impl fmt::Debug for KeyPair {
 pub struct PublicKey {
     bytes: Vec<u8>,
     digest: [u8; 32],
-    mldsa: Box<ml_dsa::VerifyingKey<MlDsa65>>,
+    mldsa: backend::Verifier,
     ed25519: ed25519_dalek::VerifyingKey,
 }
 
@@ -303,14 +296,7 @@ impl PublicKey {
         }
         let (pq, ed) = bytes.split_at(MLDSA65_PUBLIC_KEY_LEN);
 
-        let encoded = ml_dsa::EncodedVerifyingKey::<MlDsa65>::try_from(pq)
-            .map_err(|_| VerifyError::InvalidPublicKey)?;
-        let mldsa = Box::new(ml_dsa::VerifyingKey::<MlDsa65>::decode(&encoded));
-        // Every ML-DSA public key byte string decodes; make sure it encodes
-        // back to the same bytes so the key has exactly one encoding.
-        if mldsa.encode().as_slice() != pq {
-            return Err(VerifyError::InvalidPublicKey);
-        }
+        let mldsa = backend::Verifier::from_bytes(pq).ok_or(VerifyError::InvalidPublicKey)?;
 
         let ed: &[u8; ED25519_PUBLIC_KEY_LEN] =
             ed.try_into().map_err(|_| VerifyError::InvalidPublicKey)?;
@@ -382,10 +368,7 @@ impl PublicKey {
         }
         let m = message_representative(ctx, sha512_of_msg);
 
-        let pq_ok = match ml_dsa::Signature::<MlDsa65>::try_from(sig.mldsa.as_slice()) {
-            Ok(s) => self.mldsa.verify_with_context(&m, LABEL, &s),
-            Err(_) => false,
-        };
+        let pq_ok = self.mldsa.verify(&m, LABEL, &sig.mldsa);
         let ed_ok = self
             .ed25519
             .verify_strict(&m, &ed25519_dalek::Signature::from_bytes(&sig.ed25519))

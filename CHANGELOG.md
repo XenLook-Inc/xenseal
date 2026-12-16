@@ -17,6 +17,11 @@ uses [Semantic Versioning](https://semver.org/).
 - CodeQL static analysis (Rust and workflow files).
 - Releases attach the provenance bundle (`xenseal-<tag>.intoto.jsonl`).
 - Docs: threat model, fuzzing, interop and release verification.
+- Optional ML-DSA backends behind Cargo features: `backend-libcrux`
+  (Cryspen libcrux-ml-dsa, also on wasm32) and `backend-aws-lc` (aws-lc-rs,
+  native only, non-FIPS build). The default is unchanged (RustCrypto
+  `ml-dsa`). `xenseal::backend::NAME` names the backend in use. CI tests each
+  backend and cross-checks it against the default.
 
 ### Changed
 

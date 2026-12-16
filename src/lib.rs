@@ -42,6 +42,7 @@
 #![deny(missing_docs)]
 
 mod b64;
+pub mod backend;
 pub mod composite;
 mod der;
 #[cfg(feature = "encryption")]

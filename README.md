@@ -416,6 +416,30 @@ official RFC 10073 vectors, under the IETF Trust's Revised BSD License, see
 [`tests/data/LICENSE-IETF.txt`](tests/data/LICENSE-IETF.txt)) and [`tests/vectors.json`](tests/vectors.json)
 (xenseal keys, signatures and a seal).
 
+### ML-DSA backends
+
+The ML-DSA-65 half can come from one of three implementations, chosen at
+build time. Ed25519 always comes from `ed25519-dalek`. Every backend gives
+the same keys from the same seed and the same wire format, so a seal signed
+with one verifies with the others.
+
+| Cargo feature | Implementation | Notes |
+|---|---|---|
+| *(default)* | RustCrypto [`ml-dsa`](https://crates.io/crates/ml-dsa) | Pure Rust, works on wasm32. |
+| `backend-libcrux` | Cryspen [`libcrux-ml-dsa`](https://crates.io/crates/libcrux-ml-dsa) | Its authors formally verified the field arithmetic, NTT and serialization code with hax (see that project for the exact scope); the rest is tested, not proven. Still 0.0.x. Works on wasm32. Copies of key material made inside libcrux during key generation are not wiped by xenseal. |
+| `backend-aws-lc` | [`aws-lc-rs`](https://crates.io/crates/aws-lc-rs) (`unstable` API) | Native targets only; needs a C compiler. Uses the non-FIPS build of AWS-LC, because RFC 10073 signs with a non-empty ML-DSA context. xenseal makes no FIPS 140-3 claim for any backend. |
+
+If more than one is enabled, `backend-aws-lc` wins over `backend-libcrux`.
+`xenseal::backend::NAME` reports which one is in use. CI runs the full test
+suite, including the RFC 10073 vectors, on each backend, and a cross-check
+that keys and signatures agree with the default.
+
+```toml
+xenseal = { version = "0.1", features = ["backend-libcrux"] }
+```
+
+The default stays RustCrypto for now.
+
 ## Security
 
 ### What a valid seal shows
