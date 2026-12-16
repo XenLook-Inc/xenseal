@@ -1,0 +1,15 @@
+{
+  "name": "xenseal",
+  "version": "0.1.0",
+  "description": "Post-quantum file signatures (RFC 10073 ML-DSA-65 + Ed25519). Runs the XenSeal CLI with npx.",
+  "bin": { "xenseal": "bin/xenseal.js" },
+  "files": ["bin/", "README.md", "LICENSE-MIT", "LICENSE-APACHE"],
+  "scripts": { "prepack": "node -e \"for (const f of ['LICENSE-MIT','LICENSE-APACHE']) require('fs').copyFileSync('../'+f, f)\"" },
+  "engines": { "node": ">=18" },
+  "license": "MIT OR Apache-2.0",
+  "author": "XenLook",
+  "homepage": "https://github.com/XenLook-Inc/xenseal",
+  "repository": { "type": "git", "url": "git+https://github.com/XenLook-Inc/xenseal.git" },
+  "bugs": { "url": "https://github.com/XenLook-Inc/xenseal/issues" },
+  "keywords": ["post-quantum", "pqc", "ml-dsa", "signature", "rfc10073", "ed25519", "cli"]
+}

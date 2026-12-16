@@ -1,1 +1,5 @@
 /target
+
+# copied in by npm prepack
+/npm/LICENSE-MIT
+/npm/LICENSE-APACHE

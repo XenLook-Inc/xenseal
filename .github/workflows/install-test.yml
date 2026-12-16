@@ -7,7 +7,7 @@ name: install test
 on:
   push:
     branches: [main]
-    paths: ["install.sh", "install.ps1", ".github/workflows/install-test.yml"]
+    paths: ["install.sh", "install.ps1", "npm/**", ".github/workflows/install-test.yml"]
   release:
     types: [published]
   workflow_dispatch:
@@ -80,3 +80,37 @@ jobs:
           $p = [Environment]::GetEnvironmentVariable('Path', 'User')
           if (($p -split ';') -notcontains (Join-Path $env:LOCALAPPDATA 'Programs\xenseal')) { throw 'user PATH not updated' }
           Write-Host 'user PATH contains the install dir'
+
+  npm:
+    name: npm package (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm, macos-15-intel, macos-latest, windows-latest]
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Pack and install the npm package locally
+        run: |
+          cd npm && npm pack --pack-destination "$RUNNER_TEMP"
+          mkdir "$RUNNER_TEMP/proj" && cd "$RUNNER_TEMP/proj"
+          npm init -y > /dev/null
+          npm install "$RUNNER_TEMP"/xenseal-*.tgz
+      - name: Sign and verify through npx
+        working-directory: ${{ runner.temp }}/proj
+        run: |
+          npx xenseal --version
+          npx xenseal keygen --no-passphrase -d keys
+          echo "hello" > hello.txt
+          npx xenseal sign -k keys/xenseal.key hello.txt
+          npx xenseal verify -p keys/xenseal.pub hello.txt
+          echo "tampered" >> hello.txt
+          if npx xenseal verify -q -p keys/xenseal.pub hello.txt; then
+            echo "tampered file was accepted"; exit 1
+          fi
+          echo "tampered file rejected as expected"
