@@ -1,0 +1,33 @@
+# Publishes the npm launcher (npm/) with provenance via npm Trusted Publishing (OIDC).
+# No long-lived npm token is stored in this repository.
+name: npm publish
+on:
+  workflow_dispatch:
+  release:
+    types: [published]
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - name: npm version
+        run: npm --version
+      - name: check versions match
+        run: |
+          crate=$(grep -m1 '^version' cli/Cargo.toml | cut -d'"' -f2)
+          pkg=$(node -p "require('./npm/package.json').version")
+          echo "crate=$crate npm=$pkg"
+          test "$crate" = "$pkg"
+      - name: publish
+        working-directory: npm
+        run: |
+          if npm view "xenseal@$(node -p "require('./package.json').version")" version >/dev/null 2>&1; then
+            echo "already published"; exit 0; fi
+          npm publish --provenance --access public
