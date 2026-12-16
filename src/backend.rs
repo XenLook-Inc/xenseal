@@ -55,7 +55,7 @@ pub(crate) mod rustcrypto {
 
     impl Signer {
         pub(crate) fn from_seed(xi: &[u8; 32]) -> (Self, [u8; PK_LEN]) {
-            let seed = ml_dsa::Seed::from(*xi);
+            let seed = zeroize::Zeroizing::new(ml_dsa::Seed::from(*xi));
             let sk = Box::new(ml_dsa::SigningKey::<MlDsa65>::from_seed(&seed));
             let mut pk = [0u8; PK_LEN];
             pk.copy_from_slice(sk.expanded_key().verifying_key().encode().as_slice());
@@ -111,6 +111,8 @@ pub(crate) mod libcrux {
 
     impl Signer {
         pub(crate) fn from_seed(xi: &[u8; 32]) -> (Self, [u8; PK_LEN]) {
+            // libcrux takes the seed by value; the copy it makes cannot be
+            // wiped from here (documented in the README).
             let mut kp = m65::generate_key_pair(*xi);
             let mut pk = [0u8; PK_LEN];
             pk.copy_from_slice(kp.verification_key.as_slice());
