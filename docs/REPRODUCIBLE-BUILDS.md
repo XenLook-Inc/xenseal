@@ -10,7 +10,9 @@ What you can check about a XenSeal release, and what we do not claim.
 * **Pinned CI actions.** Every third-party action is pinned to a commit SHA.
 * **`SHA256SUMS`** for every archive and the SBOM.
 * **Build-provenance attestation** (Sigstore, through GitHub) for every
-  archive and the SBOM.
+  archive and the SBOM. From v0.1.1 on, the Sigstore bundle is also attached
+  to the release as `xenseal-<tag>.intoto.jsonl`, for offline verification
+  (`gh attestation verify <file> --bundle xenseal-<tag>.intoto.jsonl --repo XenLook-Inc/xenseal`).
 * **SBOM** in CycloneDX JSON (`xenseal-<tag>.cdx.json`), listing the crates
   in the CLI's dependency tree. Releases from v0.1.1 on.
 

@@ -15,6 +15,7 @@ uses [Semantic Versioning](https://semver.org/).
   provenance attestation.
 - OpenSSF Scorecard workflow and badge.
 - CodeQL static analysis (Rust and workflow files).
+- Releases attach the provenance bundle (`xenseal-<tag>.intoto.jsonl`).
 - Docs: threat model, fuzzing, interop and release verification.
 
 ### Changed
