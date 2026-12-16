@@ -1,0 +1,34 @@
+# Cross-checks xenseal against an independent implementation (OpenSSL 3.5+):
+# OpenSSL verifies the ML-DSA-65 and Ed25519 halves of a xenseal signature,
+# and xenseal verifies a composite assembled from OpenSSL-made signatures.
+# See docs/INTEROP.md.
+name: Interop (OpenSSL)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "41 5 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  openssl:
+    runs-on: ubuntu-latest
+    container: debian:trixie
+    steps:
+      - name: Install OpenSSL 3.5 and build tools
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends openssl ca-certificates curl build-essential git
+          openssl version
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
+        with:
+          toolchain: stable
+      - run: sh scripts/openssl-crosscheck.sh

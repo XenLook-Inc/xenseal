@@ -31,4 +31,6 @@ should go to their maintainers; tell us as well if xenseal is affected.
 ## Status
 
 xenseal has not been independently audited. See the
-[README](README.md#security) for the threat model and known limitations.
+[threat model](docs/THREAT-MODEL.md) and the [README](README.md#security)
+for known limitations. An independent review is welcome; see the pinned
+issue "External security review welcome".

@@ -16,6 +16,9 @@ detached "seals" for files.
 [![CI](https://github.com/XenLook-Inc/xenseal/actions/workflows/ci.yml/badge.svg)](https://github.com/XenLook-Inc/xenseal/actions/workflows/ci.yml)
 [![crates.io](https://img.shields.io/crates/v/xenseal.svg)](https://crates.io/crates/xenseal)
 [![docs.rs](https://docs.rs/xenseal/badge.svg)](https://docs.rs/xenseal)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/XenLook-Inc/xenseal/badge)](https://scorecard.dev/viewer/?uri=github.com/XenLook-Inc/xenseal)
+[![Interop: OpenSSL 3.5](https://github.com/XenLook-Inc/xenseal/actions/workflows/interop.yml/badge.svg)](docs/INTEROP.md)
+[![Fuzz](https://github.com/XenLook-Inc/xenseal/actions/workflows/fuzz.yml/badge.svg)](docs/FUZZING.md)
 
 **[Try it in your browser →](https://xenlook-inc.github.io/xenseal/)** Nothing is
 uploaded; signing and verifying run locally in WebAssembly.
@@ -506,15 +509,23 @@ published as an RFC and can be tested against another implementation.
 * RFC 3161 handling is tested with tokens from a local test TSA (OpenSSL),
   including tokens for another seal, other hash algorithms and damaged
   tokens.
-* Dependency-free randomized mutation tests feed damaged keys, PEM, seals and
-  random bytes to every parser (`tests/robustness.rs`). This is not
-  coverage-guided fuzzing.
+* OpenSSL 3.5, an independent implementation, verifies XenSeal's ML-DSA-65
+  and Ed25519 component signatures, and XenSeal verifies a composite built
+  from OpenSSL's signatures, with negative controls, in CI
+  ([docs/INTEROP.md](docs/INTEROP.md)).
+* Coverage-guided fuzzing (cargo-fuzz) of the seal JSON, key formats,
+  RFC 3161 tokens and composite verification runs in CI
+  ([docs/FUZZING.md](docs/FUZZING.md)). Dependency-free mutation tests
+  (`tests/robustness.rs`) also run with plain `cargo test`.
 * The command-line tool and the web app are thin layers over the same
   library functions; the web app is the library compiled to WebAssembly.
 * CI runs the tests on Linux, macOS and Windows, the MSRV, clippy, rustdoc,
-  `cargo deny`, a WebAssembly build and a publish dry-run. Release binaries
-  are built by GitHub Actions from the tagged commit, with `SHA256SUMS` and
-  a build-provenance attestation.
+  `cargo deny`, a WebAssembly build and a publish dry-run. Every action is
+  pinned to a commit SHA and the repository is scored by OpenSSF Scorecard.
+  Release binaries are built by GitHub Actions from the tagged commit, with
+  `SHA256SUMS`, a build-provenance attestation and a CycloneDX SBOM
+  ([docs/REPRODUCIBLE-BUILDS.md](docs/REPRODUCIBLE-BUILDS.md)).
+* The full threat model is in [docs/THREAT-MODEL.md](docs/THREAT-MODEL.md).
 
 ### Reporting a vulnerability
 

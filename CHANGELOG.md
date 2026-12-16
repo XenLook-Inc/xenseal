@@ -6,6 +6,20 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- Coverage-guided fuzzing with cargo-fuzz: four targets (seal JSON, key
+  formats, RFC 3161 tokens, composite verification), run in CI.
+- OpenSSL 3.5 interoperability check in both directions, run in CI.
+- CycloneDX SBOM attached to releases and covered by `SHA256SUMS` and the
+  provenance attestation.
+- OpenSSF Scorecard workflow and badge.
+- Docs: threat model, fuzzing, interop and release verification.
+
+### Changed
+
+- All GitHub Actions are pinned to commit SHAs.
+
 ## [0.1.0]
 
 ### Added

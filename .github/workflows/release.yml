@@ -78,14 +78,25 @@ jobs:
         with:
           path: dist
           merge-multiple: true
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          path: src
+          ref: refs/tags/${{ env.TAG }}
+      - name: SBOM (CycloneDX)
+        run: |
+          cargo install cargo-cyclonedx --locked --version 0.5.10
+          cargo cyclonedx --manifest-path src/cli/Cargo.toml -f json --no-build-deps --override-filename xenseal-cli.cdx
+          mv src/cli/xenseal-cli.cdx.json "dist/xenseal-$TAG.cdx.json"
       - name: Checksums
         working-directory: dist
-        run: sha256sum xenseal-*.tar.gz xenseal-*.zip > SHA256SUMS
+        run: sha256sum xenseal-*.tar.gz xenseal-*.zip xenseal-*.cdx.json > SHA256SUMS
       - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-path: |
             dist/xenseal-*.tar.gz
             dist/xenseal-*.zip
+            dist/xenseal-*.cdx.json
       - name: Draft release
         env:
           GH_TOKEN: ${{ github.token }}

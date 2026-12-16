@@ -1,0 +1,43 @@
+[package]
+name = "xenseal-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2021"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+xenseal = { path = ".." }
+
+# Keep the fuzz crate out of the main workspace.
+[workspace]
+
+[[bin]]
+name = "seal_json"
+path = "fuzz_targets/seal_json.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "key_formats"
+path = "fuzz_targets/key_formats.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "timestamp"
+path = "fuzz_targets/timestamp.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "composite_verify"
+path = "fuzz_targets/composite_verify.rs"
+test = false
+doc = false
+bench = false
