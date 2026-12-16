@@ -11,6 +11,15 @@ readme = "README.md"
 keywords = ["post-quantum", "ml-dsa", "signature", "cli", "sign"]
 categories = ["cryptography", "command-line-utilities"]
 
+# `cargo binstall xenseal-cli` downloads the prebuilt release binary.
+[package.metadata.binstall]
+pkg-url = "{ repo }/releases/download/v{ version }/xenseal-v{ version }-{ target }{ archive-suffix }"
+bin-dir = "xenseal-v{ version }-{ target }/{ bin }{ binary-ext }"
+pkg-fmt = "tgz"
+
+[package.metadata.binstall.overrides.x86_64-pc-windows-msvc]
+pkg-fmt = "zip"
+
 [[bin]]
 name = "xenseal"
 path = "src/main.rs"

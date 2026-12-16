@@ -10,6 +10,16 @@ file, three commands.
 
 ## Install
 
+One line, no Rust needed:
+
+```sh
+curl -fsSL https://xenlook-inc.github.io/xenseal/install.sh | sh     # macOS / Linux
+irm https://xenlook-inc.github.io/xenseal/install.ps1 | iex          # Windows PowerShell
+```
+
+The script downloads the release binary for your platform and checks it
+against `SHA256SUMS` before installing.
+
 Pre-built binaries for Linux (x86_64, aarch64), macOS (Apple silicon, Intel)
 and Windows (x86_64) are attached to each
 [GitHub release](https://github.com/XenLook-Inc/xenseal/releases), together

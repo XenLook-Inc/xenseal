@@ -26,7 +26,7 @@ uploaded; signing and verifying run locally in WebAssembly.
 </picture>
 
 ```console
-$ cargo install xenseal-cli
+$ curl -fsSL https://xenlook-inc.github.io/xenseal/install.sh | sh
 $ xenseal keygen                    # once: creates your key pair
 $ xenseal sign contract.pdf         # writes contract.pdf.xenseal.json
 $ xenseal verify contract.pdf --pub alice.pub
@@ -93,8 +93,17 @@ that must stay verifiable for years is where it matters.
 
 ### Command line
 
+```sh
+# macOS / Linux
+curl -fsSL https://xenlook-inc.github.io/xenseal/install.sh | sh
+# Windows (PowerShell)
+irm https://xenlook-inc.github.io/xenseal/install.ps1 | iex
+# or, with Rust 1.89+: cargo install xenseal-cli
+```
+
+No install at all: [open the web app](https://xenlook-inc.github.io/xenseal/).
+
 ```console
-$ cargo install xenseal-cli        # or download a release binary
 $ xenseal keygen                   # once; asks for a passphrase
 $ xenseal sign report.pdf          # writes report.pdf.xenseal.json
 $ xenseal verify report.pdf        # exit code 0 = valid, 1 = invalid
