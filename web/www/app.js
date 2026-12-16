@@ -1,102 +1,15 @@
 // xenseal browser UI. Everything happens in this page: files are read with
 // the File API and handed to the WebAssembly module. Nothing is uploaded.
 import init, * as xs from "./pkg/xenseal_web.js";
+import { T, LANGS } from "./i18n.js";
 
-const T = {
-  en: {
-    tagline: "Post-quantum file signatures",
-    local: "Runs locally",
-    local_title: "Files never leave this page. No uploads, no tracking.",
-    tab_verify: "Verify", tab_sign: "Sign", tab_keys: "Keys",
-    verify_lead: "Drop the file, its seal and the signer's public key. Drop all three at once if you like — xenseal sorts them.",
-    sign_lead: "Choose a file and your secret key. Nothing is uploaded — the seal downloads to your computer.",
-    keys_lead: "Create a key pair. Share the public key; keep the secret key to yourself.",
-    fp_lead: "Check a key's fingerprint:",
-    slot_file: "File", slot_seal: "Seal (.xenseal.json)", slot_pub: "Public key (.pub)", slot_key: "Secret key (.key)",
-    slot_empty: "Drop or choose",
-    btn_verify: "Verify", btn_sign: "Sign", btn_clear: "Clear", btn_keygen: "Create key pair",
-    passphrase: "Passphrase", passphrase_new: "Passphrase (recommended, 8+ characters)", passphrase_again: "Passphrase again",
-    record_name: "Record the file name in the seal",
-    foot_alg: "ML-DSA-65 + Ed25519 composite signature, RFC 10073", foot_audit: "Not independently audited",
-    foot_license: "Code licensed under MIT or Apache-2.0. The XenLook name and logo are not covered by that license.",
-    drop_here: "Drop files",
-    valid: "Valid seal", invalid: "Invalid seal",
-    valid_why: "Signed by this key, and the file is unchanged.",
-    r_content_mismatch: "The file has changed since it was signed.",
-    r_wrong_key: "The seal was made with a different key.",
-    r_invalid_signature: "The signature is not valid. The seal was altered or forged.",
-    r_format: "The seal could not be checked.",
-    signer: "Signer", your_key: "Your key", signed_at: "Signed at", signed_at_note: "signer's own clock",
-    name: "Name", type: "Type", content: "Content", algorithm: "Algorithm", timestamp: "Timestamp",
-    ts_absent: "None", ts_attached: "RFC 3161 token attached", ts_attached_note: "TSA signature not checked here — verify it with openssl ts -verify.",
-    ts_invalid: "Attached but not usable",
-    signed: "Seal created", signed_why: "The seal file has been downloaded.",
-    download_seal: "Download seal again", seal_with: "Signed with key",
-    keys_done: "Key pair created", keys_why: "Download both files now. They are not stored anywhere.",
-    keys_plain_warn: "No passphrase: anyone who gets the secret key file can sign as you.",
-    dl_secret: "Download secret key", dl_public: "Download public key",
-    fingerprint: "Fingerprint",
-    e_wrong_passphrase: "Wrong passphrase, or the key file is damaged.",
-    e_bad_key: "This is not a xenseal key file.",
-    e_bad_seal: "This is not a valid xenseal seal.",
-    e_rng: "The browser's random number generator failed.",
-    e_sign: "Signing failed.",
-    e_pass_short: "Use at least 8 characters, or leave both fields empty.",
-    e_pass_mismatch: "The passphrases do not match.",
-    e_need_pass: "This key is protected. Enter its passphrase.",
-    e_load: "Could not load the WebAssembly module.",
-    working: "Working…",
-    bytes: "bytes",
-  },
-  ko: {
-    tagline: "양자내성 파일 서명",
-    local: "내 컴퓨터에서만 실행",
-    local_title: "파일은 이 페이지 밖으로 나가지 않습니다. 업로드·추적 없음.",
-    tab_verify: "확인", tab_sign: "서명", tab_keys: "키",
-    verify_lead: "파일, 봉인(seal), 서명한 사람의 공개키를 놓으세요. 세 개를 한 번에 놓아도 알아서 나눕니다.",
-    sign_lead: "파일과 내 비밀키를 고르세요. 아무것도 올라가지 않고, 봉인 파일은 내 컴퓨터로 내려받아집니다.",
-    keys_lead: "키 한 쌍을 만듭니다. 공개키는 나눠 주고, 비밀키는 나만 가지고 있으세요.",
-    fp_lead: "키 지문 확인:",
-    slot_file: "파일", slot_seal: "봉인 (.xenseal.json)", slot_pub: "공개키 (.pub)", slot_key: "비밀키 (.key)",
-    slot_empty: "끌어다 놓거나 고르기",
-    btn_verify: "확인", btn_sign: "서명", btn_clear: "지우기", btn_keygen: "키 만들기",
-    passphrase: "암호", passphrase_new: "암호 (권장, 8자 이상)", passphrase_again: "암호 다시",
-    record_name: "봉인에 파일 이름 기록",
-    foot_alg: "ML-DSA-65 + Ed25519 복합 서명, RFC 10073", foot_audit: "외부 보안 감사 받지 않음",
-    foot_license: "코드는 MIT 또는 Apache-2.0 라이선스. XenLook 이름과 로고는 이 라이선스에 포함되지 않습니다.",
-    drop_here: "여기에 놓기",
-    valid: "올바른 봉인", invalid: "올바르지 않은 봉인",
-    valid_why: "이 키로 서명했고, 파일은 바뀌지 않았습니다.",
-    r_content_mismatch: "서명한 뒤 파일이 바뀌었습니다.",
-    r_wrong_key: "다른 키로 만든 봉인입니다.",
-    r_invalid_signature: "서명이 맞지 않습니다. 봉인이 고쳐졌거나 위조됐습니다.",
-    r_format: "봉인을 확인할 수 없습니다.",
-    signer: "서명한 키", your_key: "확인한 키", signed_at: "서명 시각", signed_at_note: "서명한 사람 컴퓨터 시계",
-    name: "이름", type: "형식", content: "내용", algorithm: "알고리즘", timestamp: "타임스탬프",
-    ts_absent: "없음", ts_attached: "RFC 3161 토큰 붙어 있음", ts_attached_note: "기관(TSA) 서명은 여기서 확인하지 않습니다 — openssl ts -verify로 확인하세요.",
-    ts_invalid: "붙어 있지만 쓸 수 없음",
-    signed: "봉인을 만들었습니다", signed_why: "봉인 파일을 내려받았습니다.",
-    download_seal: "봉인 다시 내려받기", seal_with: "서명한 키",
-    keys_done: "키를 만들었습니다", keys_why: "지금 두 파일을 모두 내려받으세요. 어디에도 저장되지 않습니다.",
-    keys_plain_warn: "암호 없음: 비밀키 파일을 가진 사람은 누구나 내 이름으로 서명할 수 있습니다.",
-    dl_secret: "비밀키 내려받기", dl_public: "공개키 내려받기",
-    fingerprint: "지문",
-    e_wrong_passphrase: "암호가 틀렸거나 키 파일이 손상됐습니다.",
-    e_bad_key: "xenseal 키 파일이 아닙니다.",
-    e_bad_seal: "올바른 xenseal 봉인이 아닙니다.",
-    e_rng: "브라우저 난수 생성기가 실패했습니다.",
-    e_sign: "서명에 실패했습니다.",
-    e_pass_short: "8자 이상 쓰거나, 두 칸 모두 비워 두세요.",
-    e_pass_mismatch: "두 암호가 다릅니다.",
-    e_need_pass: "암호로 보호된 키입니다. 암호를 넣으세요.",
-    e_load: "WebAssembly 모듈을 불러오지 못했습니다.",
-    working: "처리 중…",
-    bytes: "바이트",
-  },
-};
 
-let lang = (localStorage.getItem("xenseal.lang") || (navigator.language || "en")).startsWith("ko") ? "ko" : "en";
-const t = (k) => T[lang][k] ?? T.en[k] ?? k;
+const CODES = LANGS.map(([c]) => c);
+const pickLang = (v) => { v = String(v || "").toLowerCase().slice(0, 2); return CODES.includes(v) ? v : null; };
+let lang = pickLang(localStorage.getItem("xenseal.lang"))
+  || (navigator.languages || [navigator.language]).map(pickLang).find(Boolean) || "en";
+const t = (k) => T[lang]?.[k] ?? T.en[k] ?? k;
+const LOCALE = { en: "en-GB", zh: "zh-CN", pt: "pt-BR" };
 
 const ICON = {
   file: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M6 2.8h8l4.2 4.2V21H6z"/><path d="M14 2.8V7h4.2"/></svg>',
@@ -118,7 +31,7 @@ const size = (n) => {
   do { v /= 1024; i++; } while (v >= 1024 && i < u.length - 1);
   return `${v.toFixed(v < 10 ? 1 : 0)} ${u[i]}`;
 };
-const when = (secs) => new Intl.DateTimeFormat(lang === "ko" ? "ko-KR" : "en-GB", {
+const when = (secs) => new Intl.DateTimeFormat(LOCALE[lang] || lang, {
   year: "numeric", month: "short", day: "numeric",
   hour: "2-digit", minute: "2-digit", second: "2-digit", timeZoneName: "short",
 }).format(new Date(secs * 1000));
@@ -129,7 +42,8 @@ const tick = () => new Promise((r) => setTimeout(r, 30));
 /* ---------- state ---------- */
 const slots = {}; // slot -> { name, bytes, text }
 
-function setSlot(slot, entry) {
+function setSlot(slot, entry, keepDemo = false) {
+  if (!keepDemo && ["file", "seal", "pub"].includes(slot)) demo = null;
   if (entry) slots[slot] = entry; else delete slots[slot];
   const el = $(`.drop[data-slot="${slot}"]`);
   el.classList.toggle("filled", !!entry);
@@ -175,6 +89,7 @@ function flash(slot, msg) {
 
 // Sort files dropped anywhere on the page into the right slots.
 async function sortDrop(files) {
+  if (!currentTab()) go("verify");
   const tab = currentTab();
   for (const f of files) {
     const small = f.size < 256 * 1024;
@@ -231,22 +146,72 @@ function download(name, text, type = "application/octet-stream") {
 
 /* ---------- actions ---------- */
 let lastVerify = null;
+let demo = null; // null | "fresh" | "tampered"
 function doVerify() {
   try {
     lastVerify = JSON.parse(xs.verify(slots.pub.text, slots.seal.text, slots.file.bytes));
   } catch (e) {
     lastVerify = { error: parseErr(e) || "bad_seal" };
   }
+  lastVerify.checked_at = Math.floor(Date.now() / 1000);
+  lastVerify.file_name = slots.file.name;
+  lastVerify.file_bytes = slots.file.bytes;
   renderVerify();
 }
 function renderVerify() {
   const out = $("#verify-out"), r = lastVerify;
   if (!r) { out.innerHTML = ""; return; }
-  out.innerHTML = r.error
+  const acts = [];
+  if (!r.error) acts.push(`<button class="btn ghost small" data-act="receipt">${esc(t("receipt"))}</button>`);
+  if (demo === "fresh") acts.unshift(`<button class="btn primary small" data-act="tamper">${esc(t("demo_tamper"))}</button>`);
+  const foot = acts.length ? `<div class="foot-actions">${acts.join("")}</div>` : "";
+  const note = demo ? card("info", t(demo === "fresh" ? "demo_done" : "demo_tampered"), "", []) : "";
+  out.innerHTML = note + (r.error
     ? card("bad", t("invalid"), t("e_" + r.error), [])
     : r.ok
-      ? card("ok", t("valid"), t("valid_why"), sealRows(r))
-      : card("bad", t("invalid"), t("r_" + r.reason), sealRows(r));
+      ? card("ok", t("valid"), t("valid_why"), sealRows(r), foot)
+      : card("bad", t("invalid"), t("r_" + r.reason), sealRows(r), foot));
+}
+
+const enc = (s) => new TextEncoder().encode(s);
+function runDemo() {
+  go("verify");
+  const kp = JSON.parse(xs.keygen(""));
+  const bytes = enc("Hello from XenSeal.\n");
+  const s = JSON.parse(xs.sign(kp.secret_pem, "", bytes, "hello.txt", "text/plain", Math.floor(Date.now() / 1000)));
+  demo = "fresh";
+  setSlot("file", { name: "hello.txt", type: "text/plain", bytes }, true);
+  setSlot("seal", { name: "hello.txt.xenseal.json", bytes: enc(s.seal_json), text: s.seal_json }, true);
+  setSlot("pub", { name: "demo.pub", bytes: enc(kp.public_pem), text: kp.public_pem, fp: xs.fingerprint(kp.public_pem) }, true);
+  doVerify();
+}
+function tamperDemo() {
+  demo = "tampered";
+  setSlot("file", { name: "hello.txt", type: "text/plain", bytes: enc("Hello from XenSeaL.\n") }, true);
+  doVerify();
+}
+
+async function receipt() {
+  const r = lastVerify; if (!r || r.error) return;
+  let sha = "";
+  try {
+    sha = [...new Uint8Array(await crypto.subtle.digest("SHA-512", r.file_bytes))].map((b) => b.toString(16).padStart(2, "0")).join("");
+  } catch { sha = "(n/a)"; }
+  const L = [
+    t("rc_title"), "=".repeat(40),
+    `${t("rc_result")}: ${r.ok ? t("valid") : t("invalid")}`,
+    `${t("rc_reason")}: ${r.ok ? t("valid_why") : t("r_" + r.reason)}`,
+    `${t("rc_file")}: ${r.file_name} (${r.file_bytes.length} ${t("bytes")})`,
+    `SHA-512 (${t("rc_file")}): ${sha}`,
+    `${t("signer")}: ${group(r.signer)}`,
+    `${t("signed_at")}: ${when(r.signed_at)} (${new Date(r.signed_at * 1000).toISOString()})`,
+    `${t("algorithm")}: ${r.algorithm}`,
+    `${t("timestamp")}: ${r.timestamp}${r.timestamp_detail ? " " + r.timestamp_detail : ""}`,
+    `${t("rc_checked")}: ${when(r.checked_at)} (${new Date(r.checked_at * 1000).toISOString()})`,
+    `XenSeal web — ${location.origin}${location.pathname}`,
+    "", t("rc_note"), "",
+  ];
+  download(`${r.file_name}.xenseal-receipt.txt`, L.join("\n"), "text/plain;charset=utf-8");
 }
 
 let lastSeal = null;
@@ -303,7 +268,18 @@ function showFingerprint(entry) {
 
 /* ---------- wiring ---------- */
 const TABS = ["verify", "sign", "keys"];
-const currentTab = () => TABS.find((n) => $(`#tab-${n}`).getAttribute("aria-selected") === "true");
+const currentTab = () => $("#p-home").hidden ? TABS.find((n) => $(`#tab-${n}`).getAttribute("aria-selected") === "true") : undefined;
+function route(name) {
+  const home = !TABS.includes(name);
+  $("#p-home").hidden = !home;
+  $(".tabs").hidden = home;
+  if (home) { TABS.forEach((n) => { $(`#p-${n}`).hidden = true; }); return; }
+  selectTab(name);
+}
+function go(name) {
+  if (location.hash.slice(1) !== name) history.pushState(null, "", name === "home" ? location.pathname + location.search : "#" + name);
+  route(name);
+}
 function selectTab(name) {
   TABS.forEach((n, i) => {
     const on = n === name;
@@ -325,7 +301,8 @@ function applyLang() {
   document.documentElement.lang = lang;
   $$("[data-i18n]").forEach((el) => { el.textContent = t(el.dataset.i18n); });
   $$("[data-i18n-title]").forEach((el) => { el.title = t(el.dataset.i18nTitle); });
-  $$(".lang button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.lang === lang));
+  document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+  $("#lang").value = lang;
   Object.keys(slots).forEach((s) => setSlot(s, slots[s]));
   $$(".drop").forEach((el) => { if (!el.classList.contains("filled")) $(".dv", el).textContent = t("slot_empty"); });
   renderVerify();
@@ -360,18 +337,28 @@ function wire() {
       if (d) { const nx = TABS[(i + d + 3) % 3]; selectTab(nx); $(`#tab-${nx}`).focus(); }
     });
   });
-  $$(".lang button").forEach((b) => b.addEventListener("click", () => {
-    lang = b.dataset.lang; localStorage.setItem("xenseal.lang", lang); applyLang();
-  }));
+  $("#lang").innerHTML = LANGS.map(([c, n]) => `<option value="${c}">${esc(n)}</option>`).join("");
+  $("#lang").addEventListener("change", (e) => { lang = e.target.value; localStorage.setItem("xenseal.lang", lang); applyLang(); });
+  $$("[data-icon]").forEach((el) => { el.innerHTML = ICON[el.dataset.icon]; });
+  $$("[data-go]").forEach((b) => b.addEventListener("click", () => go(b.dataset.go)));
+  $("#go-home").addEventListener("click", (e) => { e.preventDefault(); go("home"); });
+  $(".keys-link").addEventListener("click", (e) => { e.preventDefault(); go("keys"); });
+  $("#demo").addEventListener("click", (e) => busy(e.currentTarget, runDemo));
+  addEventListener("popstate", () => route(location.hash.slice(1)));
+  let installEvt = null;
+  addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installEvt = e; $("#install").hidden = false; });
+  $("#install").addEventListener("click", async () => { if (!installEvt) return; installEvt.prompt(); await installEvt.userChoice; installEvt = null; $("#install").hidden = true; });
 
   $("#do-verify").addEventListener("click", (e) => busy(e.currentTarget, doVerify));
   $("#do-sign").addEventListener("click", (e) => busy(e.currentTarget, doSign));
   $("#do-keygen").addEventListener("click", (e) => busy(e.currentTarget, doKeygen));
   $("#sign-pass").addEventListener("keydown", (e) => { if (e.key === "Enter" && !$("#do-sign").disabled) $("#do-sign").click(); });
-  $("#clear-verify").addEventListener("click", () => { ["file", "seal", "pub"].forEach((s) => setSlot(s)); lastVerify = null; $("#verify-out").innerHTML = ""; });
+  $("#clear-verify").addEventListener("click", () => { ["file", "seal", "pub"].forEach((s) => setSlot(s)); lastVerify = null; demo = null; $("#verify-out").innerHTML = ""; });
   $("#clear-sign").addEventListener("click", () => { ["sfile", "key"].forEach((s) => setSlot(s)); $("#sign-pass").value = ""; lastSeal = null; $("#sign-out").innerHTML = ""; });
   document.addEventListener("click", (e) => {
     const act = e.target.closest("[data-act]")?.dataset.act;
+    if (act === "receipt") receipt();
+    if (act === "tamper" && demo === "fresh") tamperDemo();
     if (act === "dl-seal" && lastSeal) download(lastSeal.name, lastSeal.json, "application/json");
     if (act === "dl-secret" && lastKeys) download("xenseal.key", lastKeys.secret_pem);
     if (act === "dl-public" && lastKeys) download("xenseal.pub", lastKeys.public_pem);
@@ -381,7 +368,8 @@ function wire() {
 (async () => {
   wire();
   applyLang();
-  selectTab(TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "verify");
-  try { await init(); } catch { $("#verify-out").innerHTML = card("bad", t("e_load"), "", []); }
+  route(location.hash.slice(1));
+  try { await init(); } catch { $("#verify-out").innerHTML = card("bad", t("e_load"), "", []); route("verify"); }
   refresh();
+  if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 })();

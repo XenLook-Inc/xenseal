@@ -7,6 +7,10 @@
 <meta name="referrer" content="no-referrer">
 <title>XenSeal by XenLook — post-quantum file signatures</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#f4f4f3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#161616" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -20,18 +24,37 @@
       </a>
       <span class="brand-rule" aria-hidden="true"></span>
       <div>
-        <h1>XenSeal</h1>
+        <h1><a id="go-home" href="#" data-i18n-title="home" title="Home">XenSeal</a></h1>
         <p class="tag" data-i18n="tagline">Post-quantum file signatures</p>
       </div>
     </div>
     <div class="top-right">
       <span class="local" title="" data-i18n-title="local_title"><span class="dot"></span><span data-i18n="local">Runs locally</span></span>
-      <div class="lang" role="group" aria-label="Language">
-        <button type="button" data-lang="en" aria-pressed="true">EN</button>
-        <button type="button" data-lang="ko" aria-pressed="false">한국어</button>
-      </div>
+      <button type="button" class="pill" id="install" hidden data-i18n="install_app">Install app</button>
+      <label class="lang"><span class="sr" data-i18n="lang_label">Language</span><select id="lang"></select></label>
     </div>
   </header>
+
+  <!-- HOME -->
+  <section class="home" id="p-home" hidden>
+    <h2 data-i18n="home_q">What do you want to do?</h2>
+    <div class="hero">
+      <button type="button" class="big" data-go="verify">
+        <span class="big-ico" data-icon="seal"></span>
+        <span class="big-t" data-i18n="go_verify">Check a file I received</span>
+        <span class="big-s" data-i18n="go_verify_sub">See who signed it and whether it has changed.</span>
+      </button>
+      <button type="button" class="big" data-go="sign">
+        <span class="big-ico" data-icon="file"></span>
+        <span class="big-t" data-i18n="go_sign">Sign my file</span>
+        <span class="big-s" data-i18n="go_sign_sub">Make a seal that anyone can check.</span>
+      </button>
+    </div>
+    <div class="home-more">
+      <button type="button" class="btn ghost" id="demo" data-i18n="go_demo">Try a 30-second demo</button>
+      <a href="#keys" class="keys-link" data-i18n="go_keys">Signing for the first time? Create a key pair first.</a>
+    </div>
+  </section>
 
   <nav class="tabs" role="tablist">
     <button role="tab" id="tab-verify" aria-controls="p-verify" aria-selected="true" data-i18n="tab_verify">Verify</button>

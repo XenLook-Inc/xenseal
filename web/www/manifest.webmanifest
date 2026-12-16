@@ -1,0 +1,15 @@
+{
+  "name": "XenSeal — post-quantum file signatures",
+  "short_name": "XenSeal",
+  "description": "Sign files and check signatures with ML-DSA-65 + Ed25519 (RFC 10073), in your browser.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f4f3",
+  "theme_color": "#161616",
+  "icons": [
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
