@@ -344,6 +344,10 @@ function wire() {
   $("#go-home").addEventListener("click", (e) => { e.preventDefault(); go("home"); });
   $(".keys-link").addEventListener("click", (e) => { e.preventDefault(); go("keys"); });
   $("#demo").addEventListener("click", (e) => busy(e.currentTarget, runDemo));
+  $("#guide-ok").addEventListener("click", () => {
+    try { localStorage.setItem("xenseal.guide", "done"); } catch {}
+    $("#guide").hidden = true;
+  });
   addEventListener("popstate", () => route(location.hash.slice(1)));
   let installEvt = null;
   addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installEvt = e; $("#install").hidden = false; });
@@ -367,6 +371,7 @@ function wire() {
 
 (async () => {
   wire();
+  try { $("#guide").hidden = localStorage.getItem("xenseal.guide") === "done"; } catch { $("#guide").hidden = false; }
   applyLang();
   route(location.hash.slice(1));
   try { await init(); } catch { $("#verify-out").innerHTML = card("bad", t("e_load"), "", []); route("verify"); }

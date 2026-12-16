@@ -54,6 +54,17 @@
       <button type="button" class="btn ghost" id="demo" data-i18n="go_demo">Try a 30-second demo</button>
       <a href="#keys" class="keys-link" data-i18n="go_keys">Signing for the first time? Create a key pair first.</a>
     </div>
+    <aside class="guide" id="guide" aria-labelledby="guide-t" hidden>
+      <div class="guide-head">
+        <h3 id="guide-t" data-i18n="guide_title">How it works</h3>
+        <button type="button" class="btn ghost small" id="guide-ok" data-i18n="guide_ok">Got it</button>
+      </div>
+      <ol class="guide-steps">
+        <li><span class="gn">1</span><span><b data-i18n="guide_1t">Make a key pair</b><span class="gs" data-i18n="guide_1">Once. Keep the secret key; give out the public key.</span></span></li>
+        <li><span class="gn">2</span><span><b data-i18n="guide_2t">Sign the file</b><span class="gs" data-i18n="guide_2">You get a small .xenseal.json seal next to it.</span></span></li>
+        <li><span class="gn">3</span><span><b data-i18n="guide_3t">Send all three</b><span class="gs" data-i18n="guide_3">The receiver checks file + seal + public key on this page.</span></span></li>
+      </ol>
+    </aside>
   </section>
 
   <nav class="tabs" role="tablist">

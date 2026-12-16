@@ -1,0 +1,11 @@
+# OSV-Scanner / OpenSSF Scorecard exceptions. Each entry says why it is safe to ignore
+# and when to look again.
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0173"
+ignoreUntil = 2027-03-31
+reason = """proc-macro-error2 is unmaintained (informational advisory, no exploit). \
+It is only reached through the optional `backend-libcrux` feature \
+(libcrux -> core-models -> hax-lib), runs at build time as a proc-macro, \
+and is not in the default build or in any released binary. No upstream fix yet; \
+re-check by the date above."""

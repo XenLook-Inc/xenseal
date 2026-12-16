@@ -23,10 +23,7 @@ detached "seals" for files.
 **[Try it in your browser →](https://xenlook-inc.github.io/xenseal/)** Nothing is
 uploaded; signing and verifying run locally in WebAssembly.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshot-dark.png">
-  <img src="docs/screenshot-light.png" alt="XenSeal web app verifying a seal" width="720">
-</picture>
+<img src="docs/demo.gif" alt="XenSeal web demo: a sample file is signed and verified (valid), then one letter is changed and the check fails" width="720">
 
 ```console
 $ curl -fsSL https://xenlook-inc.github.io/xenseal/install.sh | sh
