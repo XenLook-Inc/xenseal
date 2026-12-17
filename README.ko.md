@@ -9,7 +9,7 @@
 
 # XenSeal
 
-[English](README.md) · **한국어**
+[English](README.md) · **한국어** · [설계 논문](docs/paper-ko.md) ([English](docs/paper-en.md))
 
 오래 남는 파일 서명을 위한 양자내성(post-quantum) 서명 도구입니다. Rust로
 만들었고, 명령줄과 브라우저에서 씁니다. RFC 10073 복합 서명(ML-DSA-65 +
@@ -112,6 +112,7 @@ seal이면 그 이유를 쉬운 말로 알려 주고 1로 끝납니다.
 | 문서 전체 목록 | [docs/README.md](docs/README.md) |
 | Rust 라이브러리 API | [docs.rs/xenseal](https://docs.rs/xenseal) |
 | 위협 모델 | [docs/THREAT-MODEL.md](docs/THREAT-MODEL.md) |
+| 설계 논문 (왜 이렇게 만들었나, 참고문헌 37편) | [한국어](docs/paper-ko.md) · [English](docs/paper-en.md) |
 | 보안 문제 알리기 | [SECURITY.md](SECURITY.md) |
 
 문서는 영어가 기준이며, 이 페이지만 한국어로 제공합니다.

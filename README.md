@@ -21,7 +21,7 @@ detached "seals" for files.
 [![Interop: OpenSSL 3.5](https://github.com/XenLook-Inc/xenseal/actions/workflows/interop.yml/badge.svg)](docs/INTEROP.md)
 [![Fuzz](https://github.com/XenLook-Inc/xenseal/actions/workflows/fuzz.yml/badge.svg)](docs/FUZZING.md)
 
-**English** · [한국어](README.ko.md) · [Docs](docs/README.md) · [FAQ](docs/FAQ.md)
+**English** · [한국어](README.ko.md) · [Docs](docs/README.md) · [FAQ](docs/FAQ.md) · [Design paper](docs/paper-en.md) ([한국어](docs/paper-ko.md))
 
 **[Try it in your browser →](https://xenlook-inc.github.io/xenseal/)** Nothing is
 uploaded; signing and verifying run locally in WebAssembly.
