@@ -138,40 +138,76 @@ Arm 서버 CPU(Cortex-X925/A725) 한 코어에서 1KiB 메시지를 대상으로
 (모든 URL은 2026-12-17 접속 확인)
 
 [1] P. W. Shor, "Polynomial-Time Algorithms for Prime Factorization and Discrete Logarithms on a Quantum Computer," *SIAM Journal on Computing*, vol. 26, no. 5, 1997. https://arxiv.org/abs/quant-ph/9508027
+
 [2] NIST, FIPS 204, *Module-Lattice-Based Digital Signature Standard*, 2024. https://csrc.nist.gov/pubs/fips/204/final
+
 [3] NIST, FIPS 203, *Module-Lattice-Based Key-Encapsulation Mechanism Standard*, 2024. https://csrc.nist.gov/pubs/fips/203/final
+
 [4] NIST, FIPS 205, *Stateless Hash-Based Digital Signature Standard*, 2024. https://csrc.nist.gov/pubs/fips/205/final
+
 [5] NIST, IR 8547 (초안), *Transition to Post-Quantum Cryptography Standards*. https://csrc.nist.gov/pubs/ir/8547/ipd
+
 [6] NSA, "Cybersecurity Advisory: Immediate Actions to Push Toward Post-Quantum," 2026-12-01 (PDF, 7쪽). https://media.defense.gov/2026/Dec/01/2004039413/-1/-1/0/CSA_Immediate_Actions_Push_Toward_PQC.PDF (보관본: http://web.archive.org/web/20261205150110/https://media.defense.gov/2026/Dec/01/2004039413/-1/-1/0/CSA_Immediate_Actions_Push_Toward_PQC.PDF)
+
 [7] 아시아경제, "PQC Support Rate in the 2% Range... South Korea's Security Industry Steps…," 2026-12-11. https://view.asiae.co.kr/en/article/2026121108590094017
+
 [8] Censys, "How ready is the Internet for the post-quantum transition?," *Censys Blog*, 2026-12-03 (1차 자료: 국가별 TLS 서비스 수·PQC 지원 수 표 포함). https://censys.com/blog/how-ready-is-the-internet-for-the-post-quantum-transition/
+
 [9] 삼성SDS, 「미래 전장의 새로운 방패, 양자내성암호로의 대전환」 (국가정보원 관계부처 합동 마스터플랜 2023.07.12 로드맵 인용). https://www.samsungsds.com/kr/insights/the-great-transition-to-pqc.html
+
 [10] 국가정보원, 「국정원, 양자시대 대비 안전한 '암호 사용기준ㆍ지침' 제시」, 보도자료, 2026-11-16 (1차 자료: 2023 마스터플랜·2025 종합 추진계획 언급, 중요시스템 전환 목표 2035→2031). https://www.nis.go.kr:4016/CM/1_4/view.do?seq=433
+
 [11] PostQuantum.com, "How PQC Migration Differs Around the World in 2026." https://postquantum.com/post-quantum/pqc-migration-global-divergence/
+
 [12] 양자내성암호연구단(KpqC). https://kpqc.or.kr/
+
 [13] ZDNet Korea, 「'2026 PQC 전환 성과공유회' 열려...통신·금융 등 5개 분야 시행」, 2026-12-09. https://zdnet.co.kr/view?no=20261209141619
+
 [14] 바이라인네트워크, 「KISA "양자내성암호 전환, 현재 암호 사용 현황부터 파악해야"」, 2026-12. https://byline.network/2026/12/7-539/
+
 [15] F. Denis, "Minisign 2 is here," 2026-12-04. https://00f.net/2026/12/04/minisign2/ ; https://github.com/jedisct1/minisign
+
 [16] OpenSSL, *OpenSSL 3.5 Series Release Notes*. https://openssl-library.org/news/openssl-3.5-notes/
+
 [17] Open Quantum Safe, liboqs. https://github.com/open-quantum-safe/liboqs
+
 [18] Sigstore, cosign. https://github.com/sigstore/cosign
+
 [19] The GNU Privacy Guard. https://gnupg.org/
+
 [20] RustCrypto, ml-dsa. https://crates.io/crates/ml-dsa
+
 [21] libcrux, *The formally verified crypto library for Rust*. https://github.com/celabshq/libcrux
+
 [22] AWS, aws-lc-rs. https://github.com/aws/aws-lc-rs
+
 [23] IETF, RFC 10073, *Composite Module-Lattice-Based Digital Signature Algorithm (ML-DSA) for Use in X.509 PKI and CMS*. https://www.rfc-editor.org/rfc/rfc10073
+
 [24] IETF, RFC 5958, *Asymmetric Key Packages*. https://www.rfc-editor.org/rfc/rfc5958
+
 [25] IETF, RFC 8018, *PKCS #5: Password-Based Cryptography Specification Version 2.1*. https://www.rfc-editor.org/rfc/rfc8018
+
 [26] IETF, RFC 7914, *The scrypt Password-Based Key Derivation Function*. https://www.rfc-editor.org/rfc/rfc7914
+
 [27] IETF, RFC 3161, *Internet X.509 PKI Time-Stamp Protocol (TSP)*. https://www.rfc-editor.org/rfc/rfc3161
+
 [28] XenSeal 웹 데모. https://xenlook-inc.github.io/xenseal/
+
 [29] OpenSSF Scorecard, XenLook-Inc/xenseal. https://securityscorecards.dev/viewer/?uri=github.com/XenLook-Inc/xenseal
+
 [30] OpenSSF Best Practices, XenSeal (project 18267). https://www.bestpractices.dev/projects/18267
+
 [31] XenSeal Threat Model. https://github.com/XenLook-Inc/xenseal/blob/main/docs/THREAT-MODEL.md
+
 [32] XenSeal Issue #2, "External security review welcome." https://github.com/XenLook-Inc/xenseal/issues/2
+
 [33] XenSeal 저장소. https://github.com/XenLook-Inc/xenseal
+
 [34] crates.io, xenseal. https://crates.io/crates/xenseal
+
 [35] npm, xenseal. https://www.npmjs.com/package/xenseal
+
 [36] Censys, *Post-Quantum Cryptography Adoption Dashboard*, 2026-12-17 갱신 자료(국가별·망별 IP 서비스, 이름 있는 사이트 집계). https://pqc.censys.com/
+
 [37] 과학기술정보통신부·한국인터넷진흥원, 「2026년 양자내성암호 시범전환 사업 참가기업 모집 공고」(과학기술정보통신부 공고 제2026-0094호), 2026-01-30 (1차 자료: 통신·금융·교통·국방·우주 분야). https://www.kisa.or.kr/401/form?postSeq=3592&lang_type=KO&page=1
 

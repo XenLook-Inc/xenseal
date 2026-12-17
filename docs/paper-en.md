@@ -138,39 +138,75 @@ Future work includes an external security audit, consideration of support for th
 (All URLs accessed and checked on 2026-12-17. Titles of Korean-language sources are given in English translation.)
 
 [1] P. W. Shor, "Polynomial-Time Algorithms for Prime Factorization and Discrete Logarithms on a Quantum Computer," *SIAM Journal on Computing*, vol. 26, no. 5, 1997. https://arxiv.org/abs/quant-ph/9508027
+
 [2] NIST, FIPS 204, *Module-Lattice-Based Digital Signature Standard*, 2024. https://csrc.nist.gov/pubs/fips/204/final
+
 [3] NIST, FIPS 203, *Module-Lattice-Based Key-Encapsulation Mechanism Standard*, 2024. https://csrc.nist.gov/pubs/fips/203/final
+
 [4] NIST, FIPS 205, *Stateless Hash-Based Digital Signature Standard*, 2024. https://csrc.nist.gov/pubs/fips/205/final
+
 [5] NIST, IR 8547 (Initial Public Draft), *Transition to Post-Quantum Cryptography Standards*. https://csrc.nist.gov/pubs/ir/8547/ipd
+
 [6] NSA, "Cybersecurity Advisory: Immediate Actions to Push Toward Post-Quantum," 2026-12-01 (PDF, 7 pp.). https://media.defense.gov/2026/Dec/01/2004039413/-1/-1/0/CSA_Immediate_Actions_Push_Toward_PQC.PDF (archived copy: http://web.archive.org/web/20261205150110/https://media.defense.gov/2026/Dec/01/2004039413/-1/-1/0/CSA_Immediate_Actions_Push_Toward_PQC.PDF)
+
 [7] The Asia Business Daily, "PQC Support Rate in the 2% Range... South Korea's Security Industry Steps…," 2026-12-11. https://view.asiae.co.kr/en/article/2026121108590094017
+
 [8] Censys, "How ready is the Internet for the post-quantum transition?," *Censys Blog*, 2026-12-03 (primary source: tables of TLS services and PQC-supporting services by country). https://censys.com/blog/how-ready-is-the-internet-for-the-post-quantum-transition/
+
 [9] Samsung SDS, "A New Shield for the Future Battlefield: The Great Transition to Post-Quantum Cryptography" (in Korean; cites the roadmap of the inter-ministerial master plan of 2023-07-12). https://www.samsungsds.com/kr/insights/the-great-transition-to-pqc.html
+
 [10] National Intelligence Service (Korea), "NIS Presents Secure 'Cryptography Use Standards and Guidelines' for the Quantum Era," press release, 2026-11-16 (in Korean; primary source: mentions the 2023 master plan and the 2025 comprehensive plan; target for critical systems moved from 2035 to 2031). https://www.nis.go.kr:4016/CM/1_4/view.do?seq=433
+
 [11] PostQuantum.com, "How PQC Migration Differs Around the World in 2026." https://postquantum.com/post-quantum/pqc-migration-global-divergence/
+
 [12] Korean Post-Quantum Cryptography research group (KpqC). https://kpqc.or.kr/
+
 [13] ZDNet Korea, "'2026 PQC Transition Results Sharing Session' Held... Pilots in Five Sectors Including Telecommunications and Finance," 2026-12-09 (in Korean). https://zdnet.co.kr/view?no=20261209141619
+
 [14] Byline Network, "KISA: 'Post-Quantum Transition Must Start with an Inventory of Current Cryptography Use'," 2026-12 (in Korean). https://byline.network/2026/12/7-539/
+
 [15] F. Denis, "Minisign 2 is here," 2026-12-04. https://00f.net/2026/12/04/minisign2/ ; https://github.com/jedisct1/minisign
+
 [16] OpenSSL, *OpenSSL 3.5 Series Release Notes*. https://openssl-library.org/news/openssl-3.5-notes/
+
 [17] Open Quantum Safe, liboqs. https://github.com/open-quantum-safe/liboqs
+
 [18] Sigstore, cosign. https://github.com/sigstore/cosign
+
 [19] The GNU Privacy Guard. https://gnupg.org/
+
 [20] RustCrypto, ml-dsa. https://crates.io/crates/ml-dsa
+
 [21] libcrux, *The formally verified crypto library for Rust*. https://github.com/celabshq/libcrux
+
 [22] AWS, aws-lc-rs. https://github.com/aws/aws-lc-rs
+
 [23] IETF, RFC 10073, *Composite Module-Lattice-Based Digital Signature Algorithm (ML-DSA) for Use in X.509 PKI and CMS*. https://www.rfc-editor.org/rfc/rfc10073
+
 [24] IETF, RFC 5958, *Asymmetric Key Packages*. https://www.rfc-editor.org/rfc/rfc5958
+
 [25] IETF, RFC 8018, *PKCS #5: Password-Based Cryptography Specification Version 2.1*. https://www.rfc-editor.org/rfc/rfc8018
+
 [26] IETF, RFC 7914, *The scrypt Password-Based Key Derivation Function*. https://www.rfc-editor.org/rfc/rfc7914
+
 [27] IETF, RFC 3161, *Internet X.509 PKI Time-Stamp Protocol (TSP)*. https://www.rfc-editor.org/rfc/rfc3161
+
 [28] XenSeal web demo. https://xenlook-inc.github.io/xenseal/
+
 [29] OpenSSF Scorecard, XenLook-Inc/xenseal. https://securityscorecards.dev/viewer/?uri=github.com/XenLook-Inc/xenseal
+
 [30] OpenSSF Best Practices, XenSeal (project 18267). https://www.bestpractices.dev/projects/18267
+
 [31] XenSeal Threat Model. https://github.com/XenLook-Inc/xenseal/blob/main/docs/THREAT-MODEL.md
+
 [32] XenSeal Issue #2, "External security review welcome." https://github.com/XenLook-Inc/xenseal/issues/2
+
 [33] XenSeal repository. https://github.com/XenLook-Inc/xenseal
+
 [34] crates.io, xenseal. https://crates.io/crates/xenseal
+
 [35] npm, xenseal. https://www.npmjs.com/package/xenseal
+
 [36] Censys, *Post-Quantum Cryptography Adoption Dashboard*, data as updated on 2026-12-17 (IP services by country and by network; named-sites count). https://pqc.censys.com/
+
 [37] Ministry of Science and ICT and Korea Internet & Security Agency, "Call for Participating Companies in the 2026 Post-Quantum Cryptography Pilot Transition Program" (MSIT Notice No. 2026-0094), 2026-01-30 (in Korean; primary source: telecommunications, finance, transportation, defense and space sectors). https://www.kisa.or.kr/401/form?postSeq=3592&lang_type=KO&page=1
