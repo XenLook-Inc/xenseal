@@ -172,6 +172,16 @@ impl KeyPair {
     /// Generates a new key pair. Both component keys are generated
     /// independently from the operating system random number generator
     /// (RFC 10073 forbids reusing component keys).
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use xenseal::KeyPair;
+    ///
+    /// let keys = KeyPair::generate()?;
+    /// println!("key {}", keys.public_key().fingerprint());
+    /// # Ok::<(), xenseal::SignError>(())
+    /// ```
     pub fn generate() -> Result<Self, SignError> {
         let mut sk = Zeroizing::new([0u8; SECRET_KEY_LEN]);
         getrandom::fill(sk.as_mut()).map_err(|_| SignError::Rng)?;
@@ -231,6 +241,19 @@ impl KeyPair {
     ///
     /// Use a distinct `ctx` per purpose (for example `b"example.com/invoice/v1"`)
     /// so that a signature made for one purpose is never valid for another.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use xenseal::KeyPair;
+    ///
+    /// let keys = KeyPair::generate()?;
+    /// let sig = keys.sign(b"hello", b"example.com/greeting/v1")?;
+    /// assert!(keys.public_key().verify(b"hello", b"example.com/greeting/v1", &sig).is_ok());
+    /// // The same signature under another context is rejected.
+    /// assert!(keys.public_key().verify(b"hello", b"other", &sig).is_err());
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
     pub fn sign(&self, msg: &[u8], ctx: &[u8]) -> Result<CompositeSignature, SignError> {
         self.sign_prehashed(&sha512(msg), ctx)
     }
@@ -335,6 +358,15 @@ impl PublicKey {
     ///
     /// This is a xenseal convenience, not part of RFC 10073. Use it to look
     /// keys up or compare them by eye; always verify with the full key.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// let keys = xenseal::KeyPair::generate()?;
+    /// let fp = keys.public_key().fingerprint();
+    /// assert_eq!(fp.len(), 32);
+    /// # Ok::<(), xenseal::SignError>(())
+    /// ```
     pub fn fingerprint(&self) -> String {
         self.digest[..16]
             .iter()
@@ -346,6 +378,24 @@ impl PublicKey {
     ///
     /// Both component signatures are always checked; the result is `Ok` only
     /// if both are valid.
+    ///
+    /// # Examples
+    ///
+    /// Send the public key and signature as base64 and check them elsewhere:
+    ///
+    /// ```
+    /// use xenseal::{CompositeSignature, KeyPair, PublicKey};
+    ///
+    /// let keys = KeyPair::generate()?;
+    /// let pk_b64 = keys.public_key().to_base64();
+    /// let sig_b64 = keys.sign(b"report.pdf bytes", b"")?.to_base64();
+    ///
+    /// // On the verifying side:
+    /// let pk = PublicKey::from_base64(&pk_b64)?;
+    /// let sig = CompositeSignature::from_base64(&sig_b64)?;
+    /// pk.verify(b"report.pdf bytes", b"", &sig)?;
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
     pub fn verify(
         &self,
         msg: &[u8],

@@ -324,6 +324,20 @@ fn parse_hex64(s: &str) -> Option<[u8; 64]> {
 impl Seal {
     /// Signs everything `reader` yields. The content is hashed in a stream,
     /// so files of any size use constant memory.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use std::io::Cursor;
+    /// use xenseal::{KeyPair, Seal, SealOptions};
+    ///
+    /// let keys = KeyPair::generate()?;
+    /// let content = b"contract text";
+    /// let seal = Seal::sign_reader(&keys, Cursor::new(content), SealOptions::new().name("contract.txt"))?;
+    /// // Store `seal.to_json()` next to the file, e.g. as `contract.txt.xenseal`.
+    /// seal.verify_reader(&keys.public_key(), Cursor::new(content))?;
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
     pub fn sign_reader<R: Read>(
         keys: &KeyPair,
         reader: R,
@@ -396,6 +410,19 @@ impl Seal {
     ///
     /// The signature is checked before the content is read, so a forged
     /// seal is rejected without hashing a possibly large file.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use xenseal::{KeyPair, Seal, SealOptions};
+    ///
+    /// let keys = KeyPair::generate()?;
+    /// let seal = Seal::sign_bytes(&keys, b"v1", SealOptions::new())?;
+    /// assert!(seal.verify_reader(&keys.public_key(), &b"v1"[..]).is_ok());
+    /// // Changed content is rejected.
+    /// assert!(seal.verify_reader(&keys.public_key(), &b"v2"[..]).is_err());
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
     pub fn verify_reader<R: Read>(&self, public: &PublicKey, reader: R) -> Result<(), SealError> {
         if self.signer != public.fingerprint() {
             return Err(SealError::WrongKey);
@@ -454,6 +481,19 @@ impl Seal {
 
     /// Parses a seal from JSON. This checks the format only; call
     /// [`Seal::verify_reader`] or [`Seal::verify_bytes`] to check it.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use xenseal::{KeyPair, Seal, SealOptions};
+    ///
+    /// let keys = KeyPair::generate()?;
+    /// let json = Seal::sign_bytes(&keys, b"data", SealOptions::new())?.to_json();
+    ///
+    /// let seal = Seal::from_json(&json)?;
+    /// seal.verify_bytes(&keys.public_key(), b"data")?;
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
     pub fn from_json(json: &str) -> Result<Self, SealError> {
         if json.len() > MAX_SEAL_JSON_LEN {
             return Err(SealError::Format("document too large"));
@@ -543,6 +583,21 @@ impl Seal {
     /// Builds an RFC 3161 `TimeStampReq` (DER) for this seal, to send to a
     /// time-stamping authority with `Content-Type: application/timestamp-query`.
     /// Pass the reply to [`Seal::with_timestamp_response`].
+    ///
+    /// # Examples
+    ///
+    /// ```no_run
+    /// # fn post(_url: &str, _body: &[u8]) -> Vec<u8> { unimplemented!() }
+    /// use xenseal::{KeyPair, Seal, SealOptions};
+    ///
+    /// let keys = KeyPair::generate()?;
+    /// let seal = Seal::sign_bytes(&keys, b"data", SealOptions::new())?;
+    /// let request = seal.timestamp_request()?;
+    /// // POST `request` to a TSA with Content-Type: application/timestamp-query.
+    /// let reply = post("https://freetsa.org/tsr", &request);
+    /// let seal = seal.with_timestamp_response(&reply)?;
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
     pub fn timestamp_request(&self) -> Result<Vec<u8>, SealError> {
         let mut nonce = [0u8; 8];
         getrandom::fill(&mut nonce).map_err(|_| SealError::Sign(SignError::Rng))?;

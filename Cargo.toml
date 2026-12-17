@@ -15,6 +15,10 @@ keywords = ["post-quantum", "ml-dsa", "ed25519", "composite", "signature"]
 categories = ["cryptography"]
 include = ["/src/**", "/tests/**", "/examples/**", "/README.md", "/SECURITY.md", "/CHANGELOG.md", "/LICENSE-MIT", "/LICENSE-APACHE", "/NOTICE", "/AUTHORS.md"]
 
+[package.metadata.docs.rs]
+features = ["encryption"]
+rustdoc-args = ["--cfg", "docsrs"]
+
 [dependencies]
 base64 = { version = "0.23", default-features = false, features = ["alloc"] }
 ed25519-dalek = { version = "3.0.0", default-features = false, features = ["fast", "zeroize"] }

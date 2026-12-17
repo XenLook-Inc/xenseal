@@ -22,10 +22,21 @@ uses [Semantic Versioning](https://semver.org/).
   native only, non-FIPS build). The default is unchanged (RustCrypto
   `ml-dsa`). `xenseal::backend::NAME` names the backend in use. CI tests each
   backend and cross-checks it against the default.
+- Docs: an FAQ that explains every CLI error message, a docs index
+  (`docs/README.md`), a Korean README (`README.ko.md`), the Contributor
+  Covenant 2.1 code of conduct, and runnable examples on the main public
+  functions of `composite`, `seal`, `pkix` and `encrypted`.
+- docs.rs builds with the `encryption` feature and marks feature-gated items.
+- CI checks Markdown links: repository links on every change, external links
+  weekly.
 
 ### Changed
 
 - All GitHub Actions are pinned to commit SHAs; the interop container image is pinned by digest.
+
+### Fixed
+
+- Broken wasm-pack link in `web/README.md`.
 
 ## [0.1.0]
 

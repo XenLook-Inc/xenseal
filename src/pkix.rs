@@ -78,6 +78,18 @@ impl PublicKey {
     }
 
     /// Encodes the key as PEM (`-----BEGIN PUBLIC KEY-----`).
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use xenseal::{KeyPair, PublicKey};
+    ///
+    /// let keys = KeyPair::generate()?;
+    /// let pem = keys.public_key().to_pem();
+    /// assert!(pem.starts_with("-----BEGIN PUBLIC KEY-----"));
+    /// assert_eq!(PublicKey::from_pem(&pem)?, keys.public_key());
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
     pub fn to_pem(&self) -> String {
         pem_encode(PEM_PUBLIC, &self.to_spki_der())
     }
@@ -113,6 +125,18 @@ impl KeyPair {
 
     /// Encodes the secret key as PEM (`-----BEGIN PRIVATE KEY-----`),
     /// unencrypted. Protect the result like the key itself.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use xenseal::KeyPair;
+    ///
+    /// let keys = KeyPair::generate()?;
+    /// let pem = keys.to_pkcs8_pem();
+    /// let again = KeyPair::from_pkcs8_pem(&pem)?;
+    /// assert_eq!(again.public_key(), keys.public_key());
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
     pub fn to_pkcs8_pem(&self) -> Zeroizing<String> {
         Zeroizing::new(pem_encode(PEM_PRIVATE, &self.to_pkcs8_der()))
     }

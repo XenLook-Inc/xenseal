@@ -1,0 +1,39 @@
+name: Docs
+
+# Checks links in the Markdown docs. On every push and pull request only
+# links inside the repository are checked (fast, no network). Once a week,
+# and on demand, external links are checked too.
+
+on:
+  push:
+    branches: [main]
+    paths: ["**/*.md", ".github/workflows/docs.yml"]
+  pull_request:
+    paths: ["**/*.md", ".github/workflows/docs.yml"]
+  workflow_dispatch:
+  schedule:
+    - cron: "41 5 * * 2"
+
+permissions:
+  contents: read
+
+jobs:
+  links:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Local links
+        if: github.event_name == 'push' || github.event_name == 'pull_request'
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          args: --offline --no-progress --include-fragments './**/*.md'
+          fail: true
+      - name: All links
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          # crates.io refuses automated clients without a contact address.
+          args: --no-progress --max-retries 3 --exclude '^https://crates\.io/' --exclude '^https://github\.com/.*/(issues|pulls|discussions)/new' './**/*.md'
+          fail: true

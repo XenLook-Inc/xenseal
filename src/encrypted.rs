@@ -60,6 +60,19 @@ impl KeyPair {
 
     /// Encrypts the secret key with `passphrase` as PEM
     /// (`-----BEGIN ENCRYPTED PRIVATE KEY-----`).
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use xenseal::KeyPair;
+    ///
+    /// let keys = KeyPair::generate()?;
+    /// let pem = keys.to_encrypted_pkcs8_pem(b"correct horse battery staple")?;
+    /// let again = KeyPair::from_encrypted_pkcs8_pem(&pem, b"correct horse battery staple")?;
+    /// assert_eq!(again.public_key(), keys.public_key());
+    /// assert!(KeyPair::from_encrypted_pkcs8_pem(&pem, b"wrong").is_err());
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
     pub fn to_encrypted_pkcs8_pem(&self, passphrase: &[u8]) -> Result<String, KeyFileError> {
         let doc = self.encrypt_with_cost(passphrase, SCRYPT_LOG_N)?;
         // The PEM holds only ciphertext, so it does not need zeroizing.

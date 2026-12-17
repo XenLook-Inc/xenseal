@@ -6,6 +6,9 @@ most useful contributions right now.
 
 ## Before you start
 
+This project follows the [Contributor Covenant](CODE_OF_CONDUCT.md).
+By taking part you agree to it.
+
 - **Security issues:** do not open a public issue. Follow [SECURITY.md](SECURITY.md).
 - **Larger changes** (new formats, new algorithms, API changes): please open an
   issue first so we can agree on the design. XenSeal follows published

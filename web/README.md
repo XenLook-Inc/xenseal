@@ -13,7 +13,7 @@ Check this yourself in the browser's network tab.
 ## Build and run
 
 Requires Rust, the `wasm32-unknown-unknown` target and
-[wasm-pack](https://rustwasm.github.io/wasm-pack/):
+[wasm-pack](https://drager.github.io/wasm-pack/):
 
 ```sh
 rustup target add wasm32-unknown-unknown
