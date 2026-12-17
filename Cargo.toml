@@ -16,7 +16,7 @@ categories = ["cryptography"]
 include = ["/src/**", "/tests/**", "/examples/**", "/README.md", "/SECURITY.md", "/CHANGELOG.md", "/LICENSE-MIT", "/LICENSE-APACHE", "/NOTICE", "/AUTHORS.md"]
 
 [dependencies]
-base64 = { version = "0.22", default-features = false, features = ["alloc"] }
+base64 = { version = "0.23", default-features = false, features = ["alloc"] }
 ed25519-dalek = { version = "3.0.0", default-features = false, features = ["fast", "zeroize"] }
 getrandom = { version = "0.4", features = ["sys_rng"] }
 pkcs8 = { version = "0.11", optional = true, default-features = false, features = ["encryption", "pem", "getrandom"] }
