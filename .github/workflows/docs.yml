@@ -35,5 +35,6 @@ jobs:
         uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
         with:
           # crates.io refuses automated clients without a contact address.
-          args: --no-progress --max-retries 3 --exclude '^https://crates\.io/' --exclude '^https://github\.com/.*/(issues|pulls|discussions)/new' './**/*.md'
+          # npmjs.com and media.defense.gov answer 403 to automated clients.
+          args: --no-progress --max-retries 3 --exclude '^https://crates\.io/' --exclude '^https://www\.npmjs\.com/' --exclude '^https://media\.defense\.gov/' --exclude '^https://github\.com/.*/(issues|pulls|discussions)/new' './**/*.md'
           fail: true
