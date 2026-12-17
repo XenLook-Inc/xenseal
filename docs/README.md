@@ -18,5 +18,6 @@ Start with the task you have.
 | Contribute | [CONTRIBUTING.md](../CONTRIBUTING.md) · [Code of conduct](../CODE_OF_CONDUCT.md) |
 | See what changed | [CHANGELOG.md](../CHANGELOG.md) |
 | Read the design paper (Korean) | [양자컴퓨터 시대에도 믿을 수 있는 파일 서명 만들기](paper-ko.md) |
+| Read the design paper (English) | [Building File Signatures That Stay Trustworthy in the Quantum Era](paper-en.md) |
 
 한국어 안내: [README.ko.md](../README.ko.md)

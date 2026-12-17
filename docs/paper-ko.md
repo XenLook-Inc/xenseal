@@ -4,6 +4,8 @@
 **남현우** (서경대학교 교수, Seokyeong University)
 구현(코딩): Claude Opus 5.5 (Anthropic) — 연구 기획·설계·감수는 저자가 수행하였다.
 
+*English version: [paper-en.md](paper-en.md)*
+
 ---
 
 ### 요약
