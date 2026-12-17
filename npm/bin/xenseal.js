@@ -11,13 +11,13 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 
-const VERSION = "0.1.1";
+const VERSION = "0.1.2";
 const TARGETS = {
-  "darwin-arm64": ["aarch64-apple-darwin", "tar.gz", "1f3618302593155e4fa41b7db92c389a5702a02e5bf23fc786bf436b90cfa273"],
-  "darwin-x64": ["x86_64-apple-darwin", "tar.gz", "db035ffd5f9f5e0fddbb05b65c27d1d9d463cfd605bc4b7537a76f5201154990"],
-  "linux-arm64": ["aarch64-unknown-linux-gnu", "tar.gz", "b7a43fd0c0d79cd566c3022a0471e2a41112bf2888f3e17a33090e7a41283a20"],
-  "linux-x64": ["x86_64-unknown-linux-gnu", "tar.gz", "cf11d8779d4baf401cbf19a7c056bc75d253c5d18e82b751916ed41d64036c81"],
-  "win32-x64": ["x86_64-pc-windows-msvc", "zip", "bd1412ca96cca8fd37cd3d753632522bbeb043919b06f6c17eea4e4281ebebca"],
+  "darwin-arm64": ["aarch64-apple-darwin", "tar.gz", "f07bba46a7abc9165aed886fb0e18928d3d7b53624e26ee81cf4d01d59ac36f9"],
+  "darwin-x64": ["x86_64-apple-darwin", "tar.gz", "fe3d239ba744e26390ed8fd892a21b6db67f4812ff9b6d1ff812b8a1553f4f17"],
+  "linux-arm64": ["aarch64-unknown-linux-gnu", "tar.gz", "75e615b08c0d07e679a5e34b3f9368f79115ff6a79d641e236da27de2361aa59"],
+  "linux-x64": ["x86_64-unknown-linux-gnu", "tar.gz", "104d92bc12adcd1f7e90b685d27eec649ec37f84ea5846f9becf50dcfe4cea84"],
+  "win32-x64": ["x86_64-pc-windows-msvc", "zip", "1f9e8a5e28fadf8a96211a99fcc715afc00ea59c2447ad4cf0b1780969d00572"],
 };
 
 function die(msg) {

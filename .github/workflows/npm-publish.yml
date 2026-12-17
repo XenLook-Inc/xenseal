@@ -27,6 +27,21 @@ jobs:
           pkg=$(node -p "require('./npm/package.json').version")
           echo "crate=$crate npm=$pkg"
           test "$crate" = "$pkg"
+      - name: pin the release checksums into the launcher
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v=$(node -p "require('./npm/package.json').version")
+          gh release download "v$v" -R "$GITHUB_REPOSITORY" -p SHA256SUMS -O "$RUNNER_TEMP/SHA256SUMS"
+          node npm/pin-checksums.js "$RUNNER_TEMP/SHA256SUMS"
+      - name: smoke test the launcher before publishing
+        env:
+          XENSEAL_CACHE_DIR: ${{ runner.temp }}/xs-cache
+        run: |
+          v=$(node -p "require('./npm/package.json').version")
+          out=$(node npm/bin/xenseal.js --version)
+          echo "$out"
+          test "$out" = "xenseal $v"
       - name: publish
         working-directory: npm
         run: |

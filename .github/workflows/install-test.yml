@@ -95,13 +95,26 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Pin the release checksums into the launcher
+        id: pin
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v=$(node -p "require('./npm/package.json').version")
+          if ! gh release download "v$v" -R "$GITHUB_REPOSITORY" -p SHA256SUMS -O "$RUNNER_TEMP/SHA256SUMS"; then
+            echo "::notice::release v$v is not published yet; skipping the npm test"
+            echo "skip=1" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          node npm/pin-checksums.js "$RUNNER_TEMP/SHA256SUMS"
       - name: Pack and install the npm package locally
+        if: steps.pin.outputs.skip != '1'
         run: |
           cd npm && npm pack --pack-destination "$RUNNER_TEMP"
           mkdir "$RUNNER_TEMP/proj" && cd "$RUNNER_TEMP/proj"
           npm init -y > /dev/null
           npm install "$RUNNER_TEMP"/xenseal-*.tgz
       - name: Sign and verify through npx
+        if: steps.pin.outputs.skip != '1'
         working-directory: ${{ runner.temp }}/proj
         run: |
           npx xenseal --version
