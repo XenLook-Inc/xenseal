@@ -2,7 +2,7 @@
   --bg: #f4f4f3;
   --ink: #111;
   --ink-2: #4a4a4a;
-  --ink-3: #8a8a8a;
+  --ink-3: #666666;
   --line: rgba(0, 0, 0, .09);
   --glass: rgba(255, 255, 255, .62);
   --glass-2: rgba(255, 255, 255, .82);
@@ -20,7 +20,7 @@
     --bg: #161616;
     --ink: #eee;
     --ink-2: #b4b4b4;
-    --ink-3: #7c7c7c;
+    --ink-3: #9a9a9a;
     --line: rgba(255, 255, 255, .09);
     --glass: rgba(40, 40, 40, .55);
     --glass-2: rgba(52, 52, 52, .8);
@@ -78,7 +78,7 @@ h1 { font-size: 21px; line-height: 1.1; margin: 0; letter-spacing: -.02em; font-
   border: 1px solid var(--line); border-radius: 999px; padding: 6px 28px 6px 12px; cursor: pointer;
 }
 [dir="rtl"] .lang select { background-position: left 10px center; padding: 6px 12px 6px 28px; }
-.lang select:focus-visible, .big:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+:where(a, button, select, input, textarea, summary, [tabindex]):focus-visible, .big:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .pill {
   font: inherit; font-size: 12.5px; color: var(--bg); background: var(--ink); border: 0;
@@ -174,7 +174,7 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 26px 0 20px; }
   font: inherit; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line);
   background: var(--glass-2); color: var(--ink); outline: none;
 }
-.field input:focus { border-color: var(--ink-3); box-shadow: 0 0 0 3px rgba(127, 127, 127, .15); }
+.field input:focus { border-color: var(--ink); box-shadow: 0 0 0 3px rgba(127, 127, 127, .25); }
 .check { display: flex; align-items: center; gap: 8px; margin-top: 16px; font-size: 14px; color: var(--ink-2); cursor: pointer; }
 .check input { accent-color: var(--ink); width: 16px; height: 16px; }
 
