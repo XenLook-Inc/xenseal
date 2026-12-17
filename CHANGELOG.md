@@ -6,6 +6,8 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-17
+
 ### Added
 
 - Coverage-guided fuzzing with cargo-fuzz: four targets (seal JSON, key
@@ -70,5 +72,6 @@ uses [Semantic Versioning](https://semver.org/).
 - Release workflow: binaries for Linux, macOS and Windows with `SHA256SUMS`
   and a GitHub build-provenance attestation.
 
-[Unreleased]: https://github.com/XenLook-Inc/xenseal/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/XenLook-Inc/xenseal/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/XenLook-Inc/xenseal/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/XenLook-Inc/xenseal/releases/tag/v0.1.0

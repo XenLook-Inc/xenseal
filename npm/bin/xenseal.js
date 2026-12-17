@@ -11,7 +11,7 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 
-const VERSION = "0.1.0";
+const VERSION = "0.1.1";
 const TARGETS = {
   "darwin-arm64": ["aarch64-apple-darwin", "tar.gz", "1f3618302593155e4fa41b7db92c389a5702a02e5bf23fc786bf436b90cfa273"],
   "darwin-x64": ["x86_64-apple-darwin", "tar.gz", "db035ffd5f9f5e0fddbb05b65c27d1d9d463cfd605bc4b7537a76f5201154990"],
