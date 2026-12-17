@@ -17,6 +17,7 @@ detached "seals" for files.
 [![crates.io](https://img.shields.io/crates/v/xenseal.svg)](https://crates.io/crates/xenseal)
 [![docs.rs](https://docs.rs/xenseal/badge.svg)](https://docs.rs/xenseal)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/XenLook-Inc/xenseal/badge)](https://scorecard.dev/viewer/?uri=github.com/XenLook-Inc/xenseal)
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18267/badge)](https://www.bestpractices.dev/projects/18267)
 [![Interop: OpenSSL 3.5](https://github.com/XenLook-Inc/xenseal/actions/workflows/interop.yml/badge.svg)](docs/INTEROP.md)
 [![Fuzz](https://github.com/XenLook-Inc/xenseal/actions/workflows/fuzz.yml/badge.svg)](docs/FUZZING.md)
 
