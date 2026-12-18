@@ -131,6 +131,66 @@ pub enum TimestampStatus {
     Invalid(&'static str),
 }
 
+/// The signature inside a seal. Without the `kpqc-experimental` feature
+/// only the RFC 10073 composite exists, so seals are unchanged.
+#[derive(Debug, Clone, PartialEq, Eq)]
+enum SealSignature {
+    Composite(CompositeSignature),
+    #[cfg(feature = "kpqc-experimental")]
+    Kpqc(crate::kpqc::Signature),
+}
+
+impl SealSignature {
+    fn alg(&self) -> &'static str {
+        match self {
+            Self::Composite(_) => ALGORITHM,
+            #[cfg(feature = "kpqc-experimental")]
+            Self::Kpqc(s) => s.suite().label(),
+        }
+    }
+
+    fn to_bytes(&self) -> Vec<u8> {
+        match self {
+            Self::Composite(s) => s.to_bytes(),
+            #[cfg(feature = "kpqc-experimental")]
+            Self::Kpqc(s) => s.to_bytes(),
+        }
+    }
+
+    fn to_base64(&self) -> String {
+        match self {
+            Self::Composite(s) => s.to_base64(),
+            #[cfg(feature = "kpqc-experimental")]
+            Self::Kpqc(s) => s.to_base64(),
+        }
+    }
+
+    /// Checks `alg` and decodes `signature` for it.
+    fn parse(alg: &str, signature: &str) -> Result<Self, SealError> {
+        if alg == ALGORITHM {
+            return CompositeSignature::from_base64(signature)
+                .map(Self::Composite)
+                .map_err(|_| SealError::Format("signature"));
+        }
+        #[cfg(feature = "kpqc-experimental")]
+        if let Some(suite) = crate::kpqc::Suite::from_label(alg) {
+            return match crate::kpqc::Signature::from_base64(signature) {
+                Ok(s) if s.suite() == suite => Ok(Self::Kpqc(s)),
+                _ => Err(SealError::Format("signature")),
+            };
+        }
+        Err(SealError::Format("unsupported algorithm"))
+    }
+
+    fn is_supported(alg: &str) -> bool {
+        #[cfg(feature = "kpqc-experimental")]
+        if crate::kpqc::Suite::from_label(alg).is_some() {
+            return true;
+        }
+        alg == ALGORITHM
+    }
+}
+
 /// Maximum size in bytes of an attached RFC 3161 timestamp token.
 pub const MAX_TIMESTAMP_LEN: usize = 32 * 1024;
 /// Largest integer that JSON parsers based on IEEE 754 doubles read exactly.
@@ -256,8 +316,16 @@ pub struct Seal {
     content_sha512: [u8; 64],
     name: Option<String>,
     media_type: Option<String>,
-    signature: CompositeSignature,
+    signature: SealSignature,
     timestamp: Option<Vec<u8>>,
+}
+
+fn signature_result(result: Result<(), VerifyError>) -> Result<(), SealError> {
+    match result {
+        Ok(()) => Ok(()),
+        Err(VerifyError::InvalidSignature) => Err(SealError::InvalidSignature),
+        Err(_) => Err(SealError::Format("signature")),
+    }
 }
 
 fn hash_reader<R: Read>(mut reader: R) -> std::io::Result<(u64, [u8; 64])> {
@@ -343,6 +411,23 @@ impl Seal {
         reader: R,
         options: SealOptions,
     ) -> Result<Self, SealError> {
+        let public = keys.public_key();
+        let mut seal = Self::unsigned(public.fingerprint(), reader, options)?;
+        let statement = seal.statement(public.as_bytes());
+        seal.signature = SealSignature::Composite(
+            keys.sign(&statement, SEAL_CONTEXT)
+                .map_err(SealError::Sign)?,
+        );
+        Ok(seal)
+    }
+
+    /// Checks the options, hashes the content and returns a seal whose
+    /// signature is a placeholder that the caller must replace.
+    fn unsigned<R: Read>(
+        signer: String,
+        reader: R,
+        options: SealOptions,
+    ) -> Result<Self, SealError> {
         check_text(
             &options.name,
             MAX_NAME_LEN,
@@ -376,24 +461,20 @@ impl Seal {
             )));
         }
 
-        let public = keys.public_key();
-        let mut seal = Self {
-            signer: public.fingerprint(),
+        Ok(Self {
+            signer,
             signed_at,
             content_length,
             content_sha512,
             name: options.name,
             media_type: options.media_type,
-            // Placeholder, replaced below.
-            signature: CompositeSignature::from_bytes(&[0u8; crate::composite::SIGNATURE_LEN])
-                .expect("length is correct"),
+            // Placeholder, replaced by the caller.
+            signature: SealSignature::Composite(
+                CompositeSignature::from_bytes(&[0u8; crate::composite::SIGNATURE_LEN])
+                    .expect("length is correct"),
+            ),
             timestamp: None,
-        };
-        let statement = seal.statement(&public);
-        seal.signature = keys
-            .sign(&statement, SEAL_CONTEXT)
-            .map_err(SealError::Sign)?;
-        Ok(seal)
+        })
     }
 
     /// Signs a byte string. Same as [`Seal::sign_reader`] over `content`.
@@ -427,12 +508,21 @@ impl Seal {
         if self.signer != public.fingerprint() {
             return Err(SealError::WrongKey);
         }
-        let statement = self.statement(public);
-        match public.verify(&statement, SEAL_CONTEXT, &self.signature) {
-            Ok(()) => {}
-            Err(VerifyError::InvalidSignature) => return Err(SealError::InvalidSignature),
-            Err(_) => return Err(SealError::Format("signature")),
-        }
+        // Single-arm without the `kpqc-experimental` feature.
+        #[allow(clippy::infallible_destructuring_match)]
+        let signature = match &self.signature {
+            SealSignature::Composite(s) => s,
+            #[cfg(feature = "kpqc-experimental")]
+            SealSignature::Kpqc(_) => return Err(SealError::WrongKey),
+        };
+        let statement = self.statement(public.as_bytes());
+        signature_result(public.verify(&statement, SEAL_CONTEXT, signature))?;
+        self.check_content(reader)
+    }
+
+    /// Hashes `reader` and compares it with the length and digest in the
+    /// seal.
+    fn check_content<R: Read>(&self, reader: R) -> Result<(), SealError> {
         // Read at most one byte more than the seal promises, so an endless
         // or oversized reader fails fast instead of being hashed to the end.
         let limit = self.content_length.saturating_add(1);
@@ -449,11 +539,11 @@ impl Seal {
     }
 
     /// The signed statement `S` described in the module docs.
-    fn statement(&self, public: &PublicKey) -> Vec<u8> {
+    fn statement(&self, public_key_bytes: &[u8]) -> Vec<u8> {
         let mut s = Vec::with_capacity(15 + 1 + 32 + 8 + 8 + 64 + 2 + 64);
         s.extend_from_slice(SEAL_CONTEXT);
         s.push(SEAL_VERSION);
-        s.extend_from_slice(&Sha256::digest(public.as_bytes()));
+        s.extend_from_slice(&Sha256::digest(public_key_bytes));
         s.extend_from_slice(&self.signed_at.to_be_bytes());
         s.extend_from_slice(&self.content_length.to_be_bytes());
         s.extend_from_slice(&self.content_sha512);
@@ -466,7 +556,7 @@ impl Seal {
     pub fn to_json(&self) -> String {
         let doc = SealJson {
             xenseal: SEAL_VERSION,
-            alg: ALGORITHM.to_owned(),
+            alg: self.signature.alg().to_owned(),
             signer: self.signer.clone(),
             signed_at: self.signed_at,
             content_length: self.content_length,
@@ -503,7 +593,7 @@ impl Seal {
         if doc.xenseal != SEAL_VERSION {
             return Err(SealError::Format("unsupported version"));
         }
-        if doc.alg != ALGORITHM {
+        if !SealSignature::is_supported(&doc.alg) {
             return Err(SealError::Format("unsupported algorithm"));
         }
         if doc.signer.len() != 32
@@ -521,8 +611,7 @@ impl Seal {
             parse_hex64(&doc.content_sha512).ok_or(SealError::Format("content_sha512"))?;
         check_text(&doc.name, MAX_NAME_LEN, "name").map_err(SealError::Format)?;
         check_text(&doc.media_type, MAX_MEDIA_TYPE_LEN, "media_type").map_err(SealError::Format)?;
-        let signature = CompositeSignature::from_base64(&doc.signature)
-            .map_err(|_| SealError::Format("signature"))?;
+        let signature = SealSignature::parse(&doc.alg, &doc.signature)?;
         // The timestamp is not covered by the seal signature, so a broken or
         // foreign token must not make an otherwise valid seal unreadable. It
         // is kept as-is and reported by `timestamp_status`.
@@ -677,6 +766,75 @@ impl Seal {
     }
 }
 
+/// **Experimental** seals with the KpqC suites of [`crate::kpqc`]
+/// (feature `kpqc-experimental`). The seal format is the same; `alg` is the
+/// suite's [`label`](crate::kpqc::Suite::label) and `signature` is the
+/// tagged suite signature. Verifiers without the feature reject such seals
+/// as `unsupported algorithm`.
+#[cfg(feature = "kpqc-experimental")]
+impl Seal {
+    /// Like [`Seal::sign_reader`], with an experimental KpqC suite key.
+    pub fn sign_reader_kpqc<R: Read>(
+        keys: &crate::kpqc::KeyPair,
+        reader: R,
+        options: SealOptions,
+    ) -> Result<Self, SealError> {
+        let public = keys.public_key();
+        let mut seal = Self::unsigned(public.fingerprint(), reader, options)?;
+        let statement = seal.statement(public.as_bytes());
+        seal.signature = SealSignature::Kpqc(
+            keys.sign(&statement, SEAL_CONTEXT)
+                .map_err(SealError::Sign)?,
+        );
+        Ok(seal)
+    }
+
+    /// Like [`Seal::sign_bytes`], with an experimental KpqC suite key.
+    pub fn sign_bytes_kpqc(
+        keys: &crate::kpqc::KeyPair,
+        content: &[u8],
+        options: SealOptions,
+    ) -> Result<Self, SealError> {
+        Self::sign_reader_kpqc(keys, content, options)
+    }
+
+    /// Like [`Seal::verify_reader`], for a seal made with an experimental
+    /// KpqC suite. A composite seal is rejected as [`SealError::WrongKey`].
+    pub fn verify_reader_kpqc<R: Read>(
+        &self,
+        public: &crate::kpqc::PublicKey,
+        reader: R,
+    ) -> Result<(), SealError> {
+        if self.signer != public.fingerprint() {
+            return Err(SealError::WrongKey);
+        }
+        let SealSignature::Kpqc(signature) = &self.signature else {
+            return Err(SealError::WrongKey);
+        };
+        let statement = self.statement(public.as_bytes());
+        signature_result(public.verify(&statement, SEAL_CONTEXT, signature))?;
+        self.check_content(reader)
+    }
+
+    /// Like [`Seal::verify_bytes`], for an experimental KpqC suite seal.
+    pub fn verify_bytes_kpqc(
+        &self,
+        public: &crate::kpqc::PublicKey,
+        content: &[u8],
+    ) -> Result<(), SealError> {
+        self.verify_reader_kpqc(public, content)
+    }
+
+    /// The experimental suite of this seal, or `None` for an RFC 10073
+    /// composite seal.
+    pub fn kpqc_suite(&self) -> Option<crate::kpqc::Suite> {
+        match &self.signature {
+            SealSignature::Kpqc(s) => Some(s.suite()),
+            SealSignature::Composite(_) => None,
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -822,5 +980,53 @@ mod tests {
             seal.content_sha512(),
             &<[u8; 64]>::from(Sha512::digest(&data))
         );
+    }
+
+    #[cfg(feature = "kpqc-experimental")]
+    #[test]
+    fn kpqc_seals_round_trip_and_stay_separate() {
+        use crate::kpqc::{KeyPair as KKeyPair, Suite};
+        for suite in Suite::ALL {
+            let kk = KKeyPair::generate(suite).unwrap();
+            let seal = Seal::sign_bytes_kpqc(&kk, b"content", opts()).unwrap();
+            let json = seal.to_json();
+            assert!(json.contains(suite.label()));
+            let back = Seal::from_json(&json).unwrap();
+            assert_eq!(back, seal);
+            assert_eq!(back.kpqc_suite(), Some(suite));
+            back.verify_bytes_kpqc(&kk.public_key(), b"content")
+                .unwrap();
+            assert!(matches!(
+                back.verify_bytes_kpqc(&kk.public_key(), b"other"),
+                Err(SealError::ContentMismatch)
+            ));
+            // A KpqC seal is never accepted by the composite verifier.
+            assert!(matches!(
+                back.verify_bytes(&keys(1).public_key(), b"content"),
+                Err(SealError::WrongKey)
+            ));
+            // Another key of the same suite is rejected.
+            let other = KKeyPair::generate(suite).unwrap();
+            assert!(matches!(
+                back.verify_bytes_kpqc(&other.public_key(), b"content"),
+                Err(SealError::WrongKey)
+            ));
+            // Relabelling the seal as the other suite is rejected.
+            let other_suite = Suite::ALL.into_iter().find(|s| *s != suite).unwrap();
+            let relabelled = json.replace(suite.label(), other_suite.label());
+            assert!(matches!(
+                Seal::from_json(&relabelled),
+                Err(SealError::Format("signature"))
+            ));
+        }
+        // A composite seal is not accepted by the KpqC verifier.
+        let kp = keys(1);
+        let seal = Seal::sign_bytes(&kp, b"content", opts()).unwrap();
+        assert_eq!(seal.kpqc_suite(), None);
+        let kk = KKeyPair::generate(Suite::Haetae3Ed25519).unwrap();
+        assert!(matches!(
+            seal.verify_bytes_kpqc(&kk.public_key(), b"content"),
+            Err(SealError::WrongKey)
+        ));
     }
 }

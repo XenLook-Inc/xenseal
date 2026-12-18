@@ -95,6 +95,9 @@ pub enum SignError {
     MlDsa,
     /// An input value was rejected.
     InvalidInput(&'static str),
+    /// HAETAE key generation or signing failed (experimental KpqC suites).
+    #[cfg(feature = "kpqc-experimental")]
+    Haetae,
 }
 
 impl fmt::Display for SignError {
@@ -104,6 +107,8 @@ impl fmt::Display for SignError {
             Self::ContextTooLong => f.write_str("context string longer than 255 bytes"),
             Self::MlDsa => f.write_str("ML-DSA signing failed"),
             Self::InvalidInput(what) => write!(f, "invalid input: {what}"),
+            #[cfg(feature = "kpqc-experimental")]
+            Self::Haetae => f.write_str("HAETAE key generation or signing failed"),
         }
     }
 }

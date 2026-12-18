@@ -6,6 +6,25 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- **Experimental**, off by default: Cargo feature `kpqc-experimental` with
+  two hybrid suites using the Korean signature HAETAE mode 3 (`kpqc` crate):
+  HAETAE + Ed25519 (tag `0xE1`) and ML-DSA-65 + HAETAE + Ed25519 (`0xE2`),
+  as `xenseal::kpqc` and `Seal::{sign,verify}_{reader,bytes}_kpqc`. No OID,
+  no specification, unaudited, not KCMVP-validated; encodings may change.
+  Not available in the command-line tool.
+- HAETAE mode-3 known-answer test (`tests/kpqc_haetae_kat.rs`). `kpqc`
+  0.3.0 matches the official HAETAE 1.1.2 keys and accepts its signatures,
+  but does not reproduce its signature bytes (different Gaussian sampler);
+  its full output is pinned to KpqC/kpqc-test-vectors `d75490b` instead.
+
+### Changed
+
+- `tests/vectors.rs` now also checks that the stored seal re-serialises
+  byte for byte. Without the new feature the seal format and behaviour are
+  unchanged.
+
 ## [0.1.2] - 2026-12-17
 
 ### Fixed

@@ -440,6 +440,24 @@ xenseal = { version = "0.1", features = ["backend-libcrux"] }
 
 The default stays RustCrypto for now.
 
+### Experimental: Korean HAETAE suites (`kpqc-experimental`)
+
+Off by default and **not for production**. The feature adds two hybrid
+suites with HAETAE mode 3 (a KpqC competition winner): HAETAE + Ed25519
+and ML-DSA-65 + HAETAE + Ed25519, in the library only (`xenseal::kpqc`,
+`Seal::sign_reader_kpqc`). They are xenseal's own constructions modelled on
+RFC 10073, with no OID and no specification; the encodings may change in
+any release. HAETAE comes from the unaudited [`kpqc`](https://crates.io/crates/kpqc)
+crate, a C2Rust translation. Nothing here is KCMVP-validated.
+
+Known-answer status: `kpqc` 0.3.0 produces the official HAETAE 1.1.2 keys,
+and accepts the official signatures, but its signature bytes differ from
+the official file because it uses a different Gaussian sampler. See
+`src/kpqc.rs` and `tests/kpqc_haetae_kat.rs`.
+
+Without the feature, `kpqc` is not compiled in and seals using these
+suites are rejected as `unsupported algorithm`.
+
 ## Security
 
 ### What a valid seal shows
