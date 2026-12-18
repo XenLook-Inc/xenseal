@@ -444,8 +444,8 @@ The default stays RustCrypto for now.
 
 Off by default and **not for production**. The feature adds two hybrid
 suites with HAETAE mode 3 (a KpqC competition winner): HAETAE + Ed25519
-and ML-DSA-65 + HAETAE + Ed25519, in the library only (`xenseal::kpqc`,
-`Seal::sign_reader_kpqc`). They are xenseal's own constructions modelled on
+and ML-DSA-65 + HAETAE + Ed25519 (`xenseal::kpqc`, `Seal::sign_reader_kpqc`;
+with `encryption` also `xenseal::kpqc::keyfile` for PEM key files). They are xenseal's own constructions modelled on
 RFC 10073, with no OID and no specification; the encodings may change in
 any release. HAETAE comes from the unaudited [`kpqc`](https://crates.io/crates/kpqc)
 crate, a C2Rust translation. Nothing here is KCMVP-validated.
@@ -457,6 +457,21 @@ the official file because it uses a different Gaussian sampler. See
 
 Without the feature, `kpqc` is not compiled in and seals using these
 suites are rejected as `unsupported algorithm`.
+
+The command-line tool has the same opt-in feature. Released binaries are
+built without it; build your own to try the suites:
+
+```sh
+cargo install --path cli --features kpqc-experimental
+xenseal keygen --suite haetae3-ed25519          # ~/.xenseal/xenseal-haetae3.{key,pub}
+xenseal sign report.pdf --suite haetae3-ed25519
+xenseal verify report.pdf                       # picks the key file by the seal's algorithm
+```
+
+`--suite` takes `mldsa65-ed25519` (the default), `haetae3-ed25519` or
+`mldsa65-haetae3-ed25519`. Experimental keys use their own PEM labels
+(`XENSEAL EXPERIMENTAL KPQC ...`), so a standard build refuses them with a
+hint instead of misreading them.
 
 ## Security
 

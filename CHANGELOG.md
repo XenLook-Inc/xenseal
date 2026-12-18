@@ -13,7 +13,16 @@ uses [Semantic Versioning](https://semver.org/).
   HAETAE + Ed25519 (tag `0xE1`) and ML-DSA-65 + HAETAE + Ed25519 (`0xE2`),
   as `xenseal::kpqc` and `Seal::{sign,verify}_{reader,bytes}_kpqc`. No OID,
   no specification, unaudited, not KCMVP-validated; encodings may change.
-  Not available in the command-line tool.
+- Experimental key files for these suites, `xenseal::kpqc::keyfile` (with
+  `encryption`): PEM with their own `XENSEAL EXPERIMENTAL KPQC` labels,
+  passphrase-encrypted with the same PBES2 scrypt + AES-256-CBC settings and
+  work-factor limits as standard keys.
+- Command-line tool: opt-in feature `kpqc-experimental` (not in released
+  binaries) adds `--suite` to `keygen`, `sign` and `pubkey`. Experimental
+  keys get separate file names (`xenseal-haetae3.*`,
+  `xenseal-mldsa65-haetae3.*`); `verify` picks the default public key by the
+  seal's algorithm and reports a seal/key algorithm mismatch as such. A
+  standard build explains how to read experimental keys and seals.
 - HAETAE mode-3 known-answer test (`tests/kpqc_haetae_kat.rs`). `kpqc`
   0.3.0 matches the official HAETAE 1.1.2 keys and accepts its signatures,
   but does not reproduce its signature bytes (different Gaussian sampler);
