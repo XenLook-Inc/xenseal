@@ -17,8 +17,9 @@
 //!   accepting `kpqc` signatures was checked once by hand (100/100), not in
 //!   CI. Whether the sampler difference is intended is not known.
 //! * Seals: [`crate::Seal::sign_reader_kpqc`] and
-//!   [`crate::Seal::verify_reader_kpqc`]. The command-line tool does not
-//!   support these suites.
+//!   [`crate::Seal::verify_reader_kpqc`]. Key files: [`keyfile`] (with the
+//!   `encryption` feature). The command-line tool supports these suites only
+//!   when built with its own `kpqc-experimental` feature.
 //! * Nothing here is KCMVP-validated. HAETAE is not (yet) an approved
 //!   algorithm for KCMVP, and this crate is not a validated module.
 //! * The suites below are xenseal's own constructions, modelled on RFC 10073
@@ -82,6 +83,10 @@ use zeroize::Zeroizing;
 use crate::b64;
 use crate::backend;
 use crate::composite::{SignError, VerifyError, MAX_CONTEXT_LEN, PREFIX};
+
+#[cfg(feature = "encryption")]
+#[cfg_attr(docsrs, doc(cfg(feature = "encryption")))]
+pub mod keyfile;
 
 /// HAETAE mode 3 public key length.
 pub const HAETAE3_PUBLIC_KEY_LEN: usize = 1472;

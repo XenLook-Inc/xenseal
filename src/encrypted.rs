@@ -19,7 +19,7 @@ use crate::composite::KeyPair;
 
 const PEM_LABEL: &str = "ENCRYPTED PRIVATE KEY";
 /// scrypt cost used when encrypting: N = 2^17 (128 MiB of memory).
-const SCRYPT_LOG_N: u8 = 17;
+pub(crate) const SCRYPT_LOG_N: u8 = 17;
 /// Highest scrypt N accepted when decrypting (2^20, 1 GiB).
 const MAX_SCRYPT_LOG_N: u32 = 20;
 /// Highest PBKDF2 iteration count accepted when decrypting.
@@ -88,14 +88,7 @@ impl KeyPair {
         passphrase: &[u8],
         log_n: u8,
     ) -> Result<SecretDocument, KeyFileError> {
-        let mut salt = [0u8; 16];
-        let mut iv = [0u8; 16];
-        getrandom::fill(&mut salt).map_err(|_| KeyFileError::Rng)?;
-        getrandom::fill(&mut iv).map_err(|_| KeyFileError::Rng)?;
-        let cost = pkcs5::scrypt::Params::new(log_n, 8, 1)
-            .map_err(|_| KeyFileError::Format("bad scrypt parameters"))?;
-        let params = pbes2::Parameters::generate_scrypt_aes256cbc(cost, &salt, iv)
-            .map_err(|_| KeyFileError::Format("bad PBES2 parameters"))?;
+        let params = scrypt_aes256cbc(log_n)?;
         let der = self.to_pkcs8_der();
         let info = PrivateKeyInfoRef::try_from(der.as_slice())
             .map_err(|_| KeyFileError::Format("PKCS#8 encoding failed"))?;
@@ -135,7 +128,20 @@ pub fn is_encrypted_pem(pem: &str) -> bool {
         .starts_with("-----BEGIN ENCRYPTED PRIVATE KEY-----")
 }
 
-fn check_work_factor(scheme: &pkcs5::EncryptionScheme) -> Result<(), KeyFileError> {
+/// PBES2 parameters with scrypt (N = 2^`log_n`, r = 8, p = 1), a fresh
+/// 16-byte salt and AES-256-CBC with a fresh IV.
+pub(crate) fn scrypt_aes256cbc(log_n: u8) -> Result<pbes2::Parameters, KeyFileError> {
+    let mut salt = [0u8; 16];
+    let mut iv = [0u8; 16];
+    getrandom::fill(&mut salt).map_err(|_| KeyFileError::Rng)?;
+    getrandom::fill(&mut iv).map_err(|_| KeyFileError::Rng)?;
+    let cost = pkcs5::scrypt::Params::new(log_n, 8, 1)
+        .map_err(|_| KeyFileError::Format("bad scrypt parameters"))?;
+    pbes2::Parameters::generate_scrypt_aes256cbc(cost, &salt, iv)
+        .map_err(|_| KeyFileError::Format("bad PBES2 parameters"))
+}
+
+pub(crate) fn check_work_factor(scheme: &pkcs5::EncryptionScheme) -> Result<(), KeyFileError> {
     let pkcs5::EncryptionScheme::Pbes2(params) = scheme else {
         return Err(KeyFileError::Format("only PBES2 encryption is supported"));
     };

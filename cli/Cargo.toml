@@ -34,6 +34,9 @@ ureq = { version = "3.6", optional = true }
 
 [features]
 default = ["tsa"]
+# EXPERIMENTAL HAETAE (KpqC) suites: `--suite` on keygen, sign and pubkey.
+# Off by default; not standardised, no OID. See the library docs.
+kpqc-experimental = ["xenseal/kpqc-experimental"]
 # Built-in HTTP client for `xenseal timestamp --tsa URL`. Without it, use
 # `--request` / `--response` with curl.
 tsa = ["dep:ureq"]

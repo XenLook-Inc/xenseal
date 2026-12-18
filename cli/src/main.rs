@@ -13,6 +13,9 @@ use anstyle::{AnsiColor, Style};
 use clap::{Parser, Subcommand};
 use xenseal::{KeyPair, PublicKey, Seal, SealError, SealOptions, TimestampStatus};
 
+mod exp;
+use exp::ExpArgs;
+
 const SEAL_SUFFIX: &str = ".xenseal.json";
 const KEY_FILE: &str = "xenseal.key";
 const PUB_FILE: &str = "xenseal.pub";
@@ -45,6 +48,8 @@ enum Cmd {
         /// Replace existing key files
         #[arg(long)]
         force: bool,
+        #[command(flatten)]
+        exp: ExpArgs,
     },
     /// Sign one or more files; each gets a FILE.xenseal.json seal next to it.
     Sign {
@@ -66,6 +71,8 @@ enum Cmd {
         /// Replace existing seals
         #[arg(long)]
         force: bool,
+        #[command(flatten)]
+        exp: ExpArgs,
     },
     /// Check a file against its seal and a public key.
     Verify {
@@ -93,6 +100,8 @@ enum Cmd {
         /// Secret or public key file [default: ~/.xenseal/xenseal.pub]
         #[arg(value_name = "KEY")]
         key: Option<PathBuf>,
+        #[command(flatten)]
+        exp: ExpArgs,
     },
     /// Add a trusted RFC 3161 timestamp to a seal.
     ///
@@ -142,6 +151,98 @@ impl Fail {
 
 type Res<T = ()> = Result<T, Fail>;
 
+/// A secret key: the standard suite, or (experimental builds) a HAETAE one.
+enum Secret {
+    Std(KeyPair),
+    #[cfg(feature = "kpqc-experimental")]
+    Exp(xenseal::kpqc::KeyPair),
+}
+
+impl Secret {
+    fn public_key(&self) -> Public {
+        match self {
+            Self::Std(k) => Public::Std(k.public_key()),
+            #[cfg(feature = "kpqc-experimental")]
+            Self::Exp(k) => Public::Exp(k.public_key()),
+        }
+    }
+
+    fn sign<R: io::Read>(&self, reader: R, opts: SealOptions) -> Result<Seal, SealError> {
+        match self {
+            Self::Std(k) => Seal::sign_reader(k, reader, opts),
+            #[cfg(feature = "kpqc-experimental")]
+            Self::Exp(k) => Seal::sign_reader_kpqc(k, reader, opts),
+        }
+    }
+}
+
+/// A public key of either kind.
+enum Public {
+    Std(PublicKey),
+    #[cfg(feature = "kpqc-experimental")]
+    Exp(xenseal::kpqc::PublicKey),
+}
+
+impl Public {
+    fn fingerprint(&self) -> String {
+        match self {
+            Self::Std(k) => k.fingerprint(),
+            #[cfg(feature = "kpqc-experimental")]
+            Self::Exp(k) => k.fingerprint(),
+        }
+    }
+
+    fn to_pem(&self) -> String {
+        match self {
+            Self::Std(k) => k.to_pem(),
+            #[cfg(feature = "kpqc-experimental")]
+            Self::Exp(k) => k.to_pem(),
+        }
+    }
+
+    fn suite(&self) -> Option<exp::Suite> {
+        match self {
+            Self::Std(_) => None,
+            #[cfg(feature = "kpqc-experimental")]
+            Self::Exp(k) => Some(k.suite()),
+        }
+    }
+
+    fn verify<R: io::Read>(&self, seal: &Seal, reader: R) -> Result<(), SealError> {
+        match self {
+            Self::Std(k) => seal.verify_reader(k, reader),
+            #[cfg(feature = "kpqc-experimental")]
+            Self::Exp(k) => seal.verify_reader_kpqc(k, reader),
+        }
+    }
+}
+
+/// The experimental suite a seal was made with, if any.
+fn seal_suite(_seal: &Seal) -> Option<exp::Suite> {
+    #[cfg(feature = "kpqc-experimental")]
+    {
+        _seal.kpqc_suite()
+    }
+    #[cfg(not(feature = "kpqc-experimental"))]
+    {
+        None
+    }
+}
+
+fn key_file(suite: Option<exp::Suite>) -> String {
+    match suite {
+        None => KEY_FILE.to_string(),
+        Some(_) => format!("{}.key", exp::file_stem(suite)),
+    }
+}
+
+fn pub_file(suite: Option<exp::Suite>) -> String {
+    match suite {
+        None => PUB_FILE.to_string(),
+        Some(_) => format!("{}.pub", exp::file_stem(suite)),
+    }
+}
+
 const OK: Style = AnsiColor::Green.on_default().bold();
 const BAD: Style = AnsiColor::Red.on_default().bold();
 const WARN: Style = AnsiColor::Yellow.on_default();
@@ -155,7 +256,8 @@ fn main() -> ExitCode {
             dir,
             no_passphrase,
             force,
-        } => keygen(dir, no_passphrase, force),
+            exp,
+        } => keygen(dir, no_passphrase, force, exp.suite()),
         Cmd::Sign {
             files,
             key,
@@ -163,7 +265,8 @@ fn main() -> ExitCode {
             media_type,
             no_name,
             force,
-        } => sign(files, key, output, media_type, no_name, force),
+            exp,
+        } => sign(files, key, output, media_type, no_name, force, &exp),
         Cmd::Verify {
             file,
             public,
@@ -171,7 +274,7 @@ fn main() -> ExitCode {
             quiet,
         } => verify(&file, public, seal, quiet),
         Cmd::Inspect { seal } => inspect(&seal),
-        Cmd::Pubkey { key } => pubkey(key),
+        Cmd::Pubkey { key, exp } => pubkey(key, &exp),
         Cmd::Timestamp {
             seal,
             tsa,
@@ -193,13 +296,18 @@ fn main() -> ExitCode {
 
 // ---------------------------------------------------------------- keygen
 
-fn keygen(dir: Option<PathBuf>, no_passphrase: bool, force: bool) -> Res {
+fn keygen(
+    dir: Option<PathBuf>,
+    no_passphrase: bool,
+    force: bool,
+    suite: Option<exp::Suite>,
+) -> Res {
     let dir = match dir {
         Some(d) => d,
         None => home_dir()?,
     };
-    let key_path = dir.join(KEY_FILE);
-    let pub_path = dir.join(PUB_FILE);
+    let key_path = dir.join(key_file(suite));
+    let pub_path = dir.join(pub_file(suite));
     if !force {
         for p in [&key_path, &pub_path] {
             if p.exists() {
@@ -208,23 +316,30 @@ fn keygen(dir: Option<PathBuf>, no_passphrase: bool, force: bool) -> Res {
             }
         }
     }
-    let keys = KeyPair::generate().map_err(|e| Fail::new(e.to_string()))?;
+    let keys = generate(suite)?;
     let secret_pem = if no_passphrase {
-        keys.to_pkcs8_pem().to_string()
+        plain_secret_pem(&keys)
     } else {
         let pw = new_passphrase()?;
         eprint_status("Encrypting key (scrypt, a second or two)…");
-        keys.to_encrypted_pkcs8_pem(pw.as_bytes())
-            .map_err(|e| Fail::new(e.to_string()))?
+        encrypted_secret_pem(&keys, pw.as_bytes())?
     };
     fs::create_dir_all(&dir).map_err(|e| io_fail(&dir, e))?;
     write_secret(&key_path, secret_pem.as_bytes())?;
-    fs::write(&pub_path, keys.public_key().to_pem()).map_err(|e| io_fail(&pub_path, e))?;
+    let public = keys.public_key();
+    fs::write(&pub_path, public.to_pem()).map_err(|e| io_fail(&pub_path, e))?;
 
-    let fp = keys.public_key().fingerprint();
+    let fp = public.fingerprint();
     println!();
     println!("  {OK}✓ Key pair created{OK:#}");
     println!("  {DIM}──────────────────────────────────────────────{DIM:#}");
+    if suite.is_some() {
+        row("Algorithm", &exp::algorithm(suite));
+        row(
+            "",
+            &format!("{WARN}for testing only · verifiers need an experimental build{WARN:#}"),
+        );
+    }
     row("Secret key", &format!("{}", key_path.display()));
     row(
         "",
@@ -238,9 +353,47 @@ fn keygen(dir: Option<PathBuf>, no_passphrase: bool, force: bool) -> Res {
     row("", "share this file so others can verify you");
     row("Fingerprint", &group_hex(&fp));
     println!();
-    println!("  {DIM}Next:{DIM:#}  xenseal sign <file>");
+    if suite.is_some() {
+        println!(
+            "  {DIM}Next:{DIM:#}  xenseal sign -k {} <file>",
+            key_path.display()
+        );
+    } else {
+        println!("  {DIM}Next:{DIM:#}  xenseal sign <file>");
+    }
     println!();
     Ok(())
+}
+
+fn generate(suite: Option<exp::Suite>) -> Res<Secret> {
+    match suite {
+        None => KeyPair::generate()
+            .map(Secret::Std)
+            .map_err(|e| Fail::new(e.to_string())),
+        #[cfg(feature = "kpqc-experimental")]
+        Some(s) => xenseal::kpqc::KeyPair::generate(s)
+            .map(Secret::Exp)
+            .map_err(|e| Fail::new(e.to_string())),
+        #[cfg(not(feature = "kpqc-experimental"))]
+        Some(s) => match s {},
+    }
+}
+
+fn plain_secret_pem(keys: &Secret) -> String {
+    match keys {
+        Secret::Std(k) => k.to_pkcs8_pem().to_string(),
+        #[cfg(feature = "kpqc-experimental")]
+        Secret::Exp(k) => k.to_pem().to_string(),
+    }
+}
+
+fn encrypted_secret_pem(keys: &Secret, pw: &[u8]) -> Res<String> {
+    match keys {
+        Secret::Std(k) => k.to_encrypted_pkcs8_pem(pw),
+        #[cfg(feature = "kpqc-experimental")]
+        Secret::Exp(k) => k.to_encrypted_pem(pw),
+    }
+    .map_err(|e| Fail::new(e.to_string()))
 }
 
 fn new_passphrase() -> Res<String> {
@@ -295,6 +448,7 @@ fn sign(
     media_type: Option<String>,
     no_name: bool,
     force: bool,
+    exp: &ExpArgs,
 ) -> Res {
     if output.is_some() && files.len() != 1 {
         return Err(Fail::new("--output works with exactly one file"));
@@ -312,7 +466,7 @@ fn sign(
         }
         jobs.push((file, out));
     }
-    let keys = load_secret_key(key)?;
+    let keys = load_secret_key(key, exp)?;
     let fp = keys.public_key().fingerprint();
     for (file, out) in jobs {
         let mut opts = SealOptions::new();
@@ -325,7 +479,8 @@ fn sign(
             opts = opts.media_type(mt.clone());
         }
         let reader = fs::File::open(file).map_err(|e| io_fail(file, e))?;
-        let seal = Seal::sign_reader(&keys, io::BufReader::new(reader), opts)
+        let seal = keys
+            .sign(io::BufReader::new(reader), opts)
             .map_err(|e| Fail::new(format!("{}: {e}", file.display())))?;
         fs::write(&out, seal.to_json() + "\n").map_err(|e| io_fail(&out, e))?;
         println!(
@@ -339,39 +494,101 @@ fn sign(
     Ok(())
 }
 
-fn load_secret_key(key: Option<PathBuf>) -> Res<KeyPair> {
-    let path = match key {
-        Some(k) => k,
-        None => home_dir()?.join(KEY_FILE),
+fn load_secret_key(key: Option<PathBuf>, exp: &ExpArgs) -> Res<Secret> {
+    let wanted = exp.suite();
+    let (path, default) = match key {
+        Some(k) => (k, false),
+        None => (home_dir()?.join(key_file(wanted)), true),
     };
     let pem = fs::read_to_string(&path).map_err(|e| {
         let f = io_fail(&path, e);
-        if path.ends_with(KEY_FILE) {
-            f.hint("create a key pair first: xenseal keygen")
+        if default {
+            f.hint(if wanted.is_some() {
+                "create that key pair first: xenseal keygen --suite <SUITE>"
+            } else {
+                "create a key pair first: xenseal keygen"
+            })
         } else {
             f
         }
     })?;
-    if xenseal::encrypted::is_encrypted_pem(&pem) {
-        let from_env = std::env::var("XENSEAL_PASSPHRASE").ok();
-        let mut tries = 0;
-        loop {
-            let pw = match &from_env {
-                Some(p) => p.clone(),
-                None => prompt_password("Passphrase: ")?,
-            };
-            match KeyPair::from_encrypted_pkcs8_pem(&pem, pw.as_bytes()) {
-                Ok(k) => return Ok(k),
-                Err(xenseal::KeyFileError::WrongPassphrase) if from_env.is_none() && tries < 2 => {
-                    tries += 1;
-                    eprintln!("{WARN}  Wrong passphrase. Try again.{WARN:#}");
-                }
-                Err(e) => return Err(Fail::new(format!("{}: {e}", path.display()))),
+    let keys = parse_secret_key(&path, &pem)?;
+    let found = keys.public_key().suite();
+    if exp.given() && suite_name(found) != suite_name(wanted) {
+        return Err(Fail::new(format!(
+            "{} is a {} key, not the --suite asked for",
+            path.display(),
+            exp::algorithm(found)
+        )));
+    }
+    Ok(keys)
+}
+
+fn suite_name(s: Option<exp::Suite>) -> String {
+    exp::algorithm(s)
+}
+
+fn parse_secret_key(path: &Path, pem: &str) -> Res<Secret> {
+    #[cfg(feature = "kpqc-experimental")]
+    {
+        use xenseal::kpqc::keyfile;
+        match keyfile::pem_label(pem).as_deref() {
+            Some(keyfile::ENCRYPTED_PRIVATE_KEY_LABEL) => {
+                return with_passphrase(path, |pw| {
+                    xenseal::kpqc::KeyPair::from_encrypted_pem(pem, pw)
+                })
+                .map(Secret::Exp)
             }
+            Some(keyfile::PRIVATE_KEY_LABEL) => {
+                return xenseal::kpqc::KeyPair::from_pem(pem)
+                    .map(Secret::Exp)
+                    .map_err(|e| Fail::new(format!("{}: {e}", path.display())))
+            }
+            _ => {}
         }
     }
-    KeyPair::from_pkcs8_pem(&pem)
+    if pem.contains("-----BEGIN XENSEAL EXPERIMENTAL KPQC") {
+        return Err(not_this_build(path));
+    }
+    if xenseal::encrypted::is_encrypted_pem(pem) {
+        return with_passphrase(path, |pw| KeyPair::from_encrypted_pkcs8_pem(pem, pw))
+            .map(Secret::Std);
+    }
+    KeyPair::from_pkcs8_pem(pem)
+        .map(Secret::Std)
         .map_err(|_| Fail::new(format!("{} is not a xenseal secret key", path.display())))
+}
+
+fn not_this_build(path: &Path) -> Fail {
+    Fail::new(format!(
+        "{} is an EXPERIMENTAL HAETAE key, which this build cannot read",
+        path.display()
+    ))
+    .hint("build xenseal-cli with --features kpqc-experimental")
+}
+
+/// Asks for the passphrase (or reads XENSEAL_PASSPHRASE) and retries a
+/// wrong one up to twice when typed at a terminal.
+fn with_passphrase<T>(
+    path: &Path,
+    open: impl Fn(&[u8]) -> Result<T, xenseal::KeyFileError>,
+) -> Res<T> {
+    let from_env = std::env::var("XENSEAL_PASSPHRASE").ok();
+    let mut tries = 0;
+    loop {
+        let pw = match &from_env {
+            Some(p) => p.clone(),
+            None => prompt_password("Passphrase: ")?,
+        };
+        match open(pw.as_bytes()) {
+            Ok(k) => return Ok(k),
+            Err(xenseal::KeyFileError::WrongPassphrase) if from_env.is_none() && tries < 2 => {
+                tries += 1;
+                eprintln!("{WARN}  Wrong passphrase. Try again.{WARN:#}");
+            }
+            Err(e) => return Err(Fail::new(format!("{}: {e}", path.display()))),
+        }
+    }
 }
 
 // ---------------------------------------------------------------- verify
@@ -379,9 +596,9 @@ fn load_secret_key(key: Option<PathBuf>) -> Res<KeyPair> {
 fn verify(file: &Path, public: Option<PathBuf>, seal: Option<PathBuf>, quiet: bool) -> Res {
     let seal_path = seal.unwrap_or_else(|| seal_path_for(file));
     let seal = read_seal(&seal_path)?;
-    let (pk, pk_label) = load_public_key(public)?;
+    let (pk, pk_label) = load_public_key(public, seal_suite(&seal))?;
     let reader = fs::File::open(file).map_err(|e| io_fail(file, e))?;
-    let result = seal.verify_reader(&pk, io::BufReader::new(reader));
+    let result = pk.verify(&seal, io::BufReader::new(reader));
     let name = file.display().to_string();
     match result {
         Ok(()) => {
@@ -403,6 +620,14 @@ fn verify(file: &Path, public: Option<PathBuf>, seal: Option<PathBuf>, quiet: bo
                 SealError::ContentMismatch => {
                     ("the file has changed since it was signed".to_string(), None)
                 }
+                SealError::WrongKey if suite_name(pk.suite()) != suite_name(seal_suite(&seal)) => (
+                    "the seal and the key use different algorithms".to_string(),
+                    Some(format!(
+                        "seal {} · key {}",
+                        exp::algorithm(seal_suite(&seal)),
+                        exp::algorithm(pk.suite())
+                    )),
+                ),
                 SealError::WrongKey => (
                     "the seal was made with a different key".to_string(),
                     Some(format!(
@@ -437,10 +662,10 @@ fn verify(file: &Path, public: Option<PathBuf>, seal: Option<PathBuf>, quiet: bo
     }
 }
 
-fn load_public_key(public: Option<PathBuf>) -> Res<(PublicKey, String)> {
+fn load_public_key(public: Option<PathBuf>, suite: Option<exp::Suite>) -> Res<(Public, String)> {
     let (path, own) = match public {
         Some(p) => (p, false),
-        None => (home_dir()?.join(PUB_FILE), true),
+        None => (home_dir()?.join(pub_file(suite)), true),
     };
     let text = fs::read_to_string(&path).map_err(|e| {
         let f = io_fail(&path, e);
@@ -450,9 +675,7 @@ fn load_public_key(public: Option<PathBuf>) -> Res<(PublicKey, String)> {
             f
         }
     })?;
-    let pk = PublicKey::from_pem(&text)
-        .or_else(|_| PublicKey::from_base64(text.trim()))
-        .map_err(|_| Fail::new(format!("{} is not a xenseal public key", path.display())))?;
+    let pk = parse_public_key(&path, &text)?;
     let label = if own {
         "(your key)".to_string()
     } else {
@@ -465,6 +688,32 @@ fn load_public_key(public: Option<PathBuf>) -> Res<(PublicKey, String)> {
     };
     let dim_label = format!("{DIM}{label}{DIM:#}");
     Ok((pk, dim_label))
+}
+
+fn parse_public_key(path: &Path, text: &str) -> Res<Public> {
+    #[cfg(feature = "kpqc-experimental")]
+    {
+        use xenseal::kpqc::keyfile;
+        if keyfile::pem_label(text).as_deref() == Some(keyfile::PUBLIC_KEY_LABEL) {
+            return xenseal::kpqc::PublicKey::from_pem(text)
+                .map(Public::Exp)
+                .map_err(|e| Fail::new(format!("{}: {e}", path.display())));
+        }
+    }
+    if text.contains("-----BEGIN XENSEAL EXPERIMENTAL KPQC") {
+        return Err(not_this_build(path));
+    }
+    if let Ok(pk) = PublicKey::from_pem(text).or_else(|_| PublicKey::from_base64(text.trim())) {
+        return Ok(Public::Std(pk));
+    }
+    #[cfg(feature = "kpqc-experimental")]
+    if let Ok(pk) = xenseal::kpqc::PublicKey::from_base64(text.trim()) {
+        return Ok(Public::Exp(pk));
+    }
+    Err(Fail::new(format!(
+        "{} is not a xenseal public key",
+        path.display()
+    )))
 }
 
 // ---------------------------------------------------------------- inspect / pubkey
@@ -484,15 +733,15 @@ fn inspect(path: &Path) -> Res {
     Ok(())
 }
 
-fn pubkey(key: Option<PathBuf>) -> Res {
+fn pubkey(key: Option<PathBuf>, exp: &ExpArgs) -> Res {
     let path = match key {
         Some(k) => k,
-        None => home_dir()?.join(PUB_FILE),
+        None => home_dir()?.join(pub_file(exp.suite())),
     };
     let text = fs::read_to_string(&path).map_err(|e| io_fail(&path, e))?;
-    let pk = match PublicKey::from_pem(&text) {
+    let pk = match parse_public_key(&path, &text) {
         Ok(pk) => pk,
-        Err(_) => load_secret_key(Some(path.clone()))?.public_key(),
+        Err(_) => load_secret_key(Some(path.clone()), exp)?.public_key(),
     };
     print!("{}", pk.to_pem());
     eprintln!("{DIM}Fingerprint {}{DIM:#}", group_hex(&pk.fingerprint()));
@@ -594,7 +843,7 @@ fn seal_rows(seal: &Seal) {
         "Content",
         &format!("{} · SHA-512 {sha}…", human_size(seal.content_length())),
     );
-    row("Algorithm", "ML-DSA-65 + Ed25519 (RFC 10073)");
+    row("Algorithm", &exp::algorithm(seal_suite(seal)));
     match seal.timestamp_status() {
         TimestampStatus::Absent => row("Timestamp", &format!("{DIM}none{DIM:#}")),
         TimestampStatus::Attached => row(
@@ -627,7 +876,14 @@ fn read_seal(path: &Path) -> Res<Seal> {
             f
         }
     })?;
-    Seal::from_json(&json).map_err(|e| Fail::new(format!("{}: {e}", path.display())))
+    Seal::from_json(&json).map_err(|e| {
+        let f = Fail::new(format!("{}: {e}", path.display()));
+        if !cfg!(feature = "kpqc-experimental") && json.contains("\"XENSEAL-EXP-") {
+            f.hint("this seal uses an EXPERIMENTAL HAETAE algorithm; build xenseal-cli with --features kpqc-experimental")
+        } else {
+            f
+        }
+    })
 }
 
 fn seal_path_for(file: &Path) -> PathBuf {
