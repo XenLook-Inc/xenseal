@@ -49,6 +49,9 @@ mod der;
 #[cfg(feature = "encryption")]
 #[cfg_attr(docsrs, doc(cfg(feature = "encryption")))]
 pub mod encrypted;
+#[cfg(feature = "kpqc-experimental")]
+#[cfg_attr(docsrs, doc(cfg(feature = "kpqc-experimental")))]
+pub mod kpqc;
 pub mod pkix;
 pub mod seal;
 

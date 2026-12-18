@@ -84,6 +84,8 @@ fn stored_seal_verifies() {
     let content = hex::decode(&v.content).unwrap();
     let seal = Seal::from_json(&v.seal_json).unwrap();
     seal.verify_bytes(&pk, &content).unwrap();
+    // Re-serialising gives back the stored document byte for byte.
+    assert_eq!(seal.to_json(), v.seal_json);
     let mut other = content.clone();
     other.push(0);
     assert!(seal.verify_bytes(&pk, &other).is_err());

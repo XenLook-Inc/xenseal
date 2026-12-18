@@ -762,6 +762,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "kpqc"
+version = "0.3.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "18751fe2216182e25f87ab52d3eeb775ff72316327e3f2651b6ae4a704de200b"
+
+[[package]]
 name = "libc"
 version = "0.2.191"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1694,11 +1700,13 @@ checksum = "589f6da84c646204747d1270a2a5661ea66ed1cced2631d546fdfb155959f9ec"
 name = "xenseal"
 version = "0.1.2"
 dependencies = [
+ "aes",
  "aws-lc-rs",
  "base64",
  "ed25519-dalek",
  "getrandom 0.4.4",
  "hex",
+ "kpqc",
  "libcrux-ml-dsa",
  "ml-dsa",
  "pkcs8",

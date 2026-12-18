@@ -33,6 +33,8 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 sha2 = "0.11"
 zeroize = "1.7"
+# Experimental Korean (KpqC) HAETAE suites; see src/kpqc.rs. Off by default.
+kpqc = { version = "0.3", optional = true, default-features = false, features = ["haetae"] }
 
 [features]
 # Passphrase-encrypted PKCS#8 secret keys (PBES2: scrypt + AES-256-CBC).
@@ -41,9 +43,17 @@ encryption = ["dep:pkcs8"]
 backend-libcrux = ["dep:libcrux-ml-dsa"]
 # Use AWS-LC for ML-DSA-65 (native targets only; non-FIPS build, see docs).
 backend-aws-lc = ["dep:aws-lc-rs"]
+# EXPERIMENTAL, not for production: hybrid suites with the Korean KpqC
+# signature HAETAE (mode 3). Unaudited, not KCMVP-validated, no OID, and the
+# encodings may change in any release. See src/kpqc.rs.
+kpqc-experimental = ["dep:kpqc"]
 
 [dev-dependencies]
 hex = "0.4"
+# KAT-only: deterministic entropy hook for the official HAETAE vectors
+# (tests/kpqc_haetae_kat.rs) and AES-256 for the NIST CTR_DRBG.
+kpqc = { version = "0.3", default-features = false, features = ["haetae", "kat-internal"] }
+aes = "0.9"
 
 # scrypt is far too slow unoptimised; keep debug test runs fast.
 [profile.dev.package.scrypt]
