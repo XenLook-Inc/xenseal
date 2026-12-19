@@ -18,7 +18,10 @@ if (!sumsPath) {
 }
 const launcher = path.join(__dirname, "bin", "xenseal.js");
 let src = fs.readFileSync(launcher, "utf8");
-const version = /const VERSION = "([^"]+)";/.exec(src)[1];
+// package.json is the single source of the version: the launcher's VERSION is
+// rewritten here so a release bump cannot leave it behind (0.1.3 did).
+const version = require(path.join(__dirname, "package.json")).version;
+src = src.replace(/const VERSION = "[^"]+";/, `const VERSION = "${version}";`);
 
 const sums = new Map();
 for (const line of fs.readFileSync(sumsPath, "utf8").split("\n")) {

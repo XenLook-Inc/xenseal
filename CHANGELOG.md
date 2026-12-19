@@ -6,6 +6,15 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- Release process: the npm launcher's `VERSION` was left at 0.1.2 when the
+  0.1.3 tag was cut, so the release-triggered npm publish stopped before
+  publishing (`SHA256SUMS has no entry for xenseal-v0.1.2-...`). Nothing broken
+  reached npm. `npm/pin-checksums.js` now takes the version from
+  `npm/package.json`, CI checks that the crate, npm package and launcher
+  versions match, and npm 0.1.3 was published from this fix.
+
 ## [0.1.3] - 2026-12-19
 
 ### Added
