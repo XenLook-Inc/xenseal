@@ -64,6 +64,9 @@ struct CtrDrbg {
 
 impl CtrDrbg {
     fn new(entropy: &[u8; 48]) -> Self {
+        // SP 800-90A 10.2.1.3.1: instantiate starts from Key = 0 and V = 0,
+        // then mixes in the seed. This replays the public NIST KAT seeds; it
+        // is not a secret key.
         let mut d = Self {
             key: [0; 32],
             v: [0; 16],
