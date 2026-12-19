@@ -455,6 +455,14 @@ and accepts the official signatures, but its signature bytes differ from
 the official file because it uses a different Gaussian sampler. See
 `src/kpqc.rs` and `tests/kpqc_haetae_kat.rs`.
 
+Acceptance gate for these suites (since 0.1.3): two-way verification, not
+byte-identical signatures. Key generation reproduces all 100 official
+records; all 100 official signatures verify under `kpqc` (records 0-2 in
+CI, all 100 with `XENSEAL_HAETAE_KAT_RSP`); and all 100 `kpqc` signatures
+verify under the official 1.1.2 C verifier (checked once by hand, not in
+CI). Reported upstream as
+[KpqC/kpqc-test-vectors#1](https://github.com/KpqC/kpqc-test-vectors/issues/1).
+
 Without the feature, `kpqc` is not compiled in and seals using these
 suites are rejected as `unsupported algorithm`.
 

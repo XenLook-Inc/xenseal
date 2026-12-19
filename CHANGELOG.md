@@ -6,6 +6,8 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.3] - 2026-12-19
+
 ### Added
 
 - **Experimental**, off by default: Cargo feature `kpqc-experimental` with
@@ -27,6 +29,9 @@ uses [Semantic Versioning](https://semver.org/).
   0.3.0 matches the official HAETAE 1.1.2 keys and accepts its signatures,
   but does not reproduce its signature bytes (different Gaussian sampler);
   its full output is pinned to KpqC/kpqc-test-vectors `d75490b` instead.
+  The acceptance gate for the HAETAE suites is therefore two-way
+  verification rather than byte-identical signatures; the sampler
+  difference is reported as KpqC/kpqc-test-vectors#1.
 
 ### Changed
 
@@ -111,7 +116,8 @@ uses [Semantic Versioning](https://semver.org/).
 - Release workflow: binaries for Linux, macOS and Windows with `SHA256SUMS`
   and a GitHub build-provenance attestation.
 
-[Unreleased]: https://github.com/XenLook-Inc/xenseal/compare/v0.1.2...HEAD
+[Unreleased]: https://github.com/XenLook-Inc/xenseal/compare/v0.1.3...HEAD
+[0.1.3]: https://github.com/XenLook-Inc/xenseal/compare/v0.1.2...v0.1.3
 [0.1.2]: https://github.com/XenLook-Inc/xenseal/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/XenLook-Inc/xenseal/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/XenLook-Inc/xenseal/releases/tag/v0.1.0

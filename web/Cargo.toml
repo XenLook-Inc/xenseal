@@ -1,6 +1,6 @@
 [package]
 name = "xenseal-web"
-version = "0.1.2"
+version = "0.1.3"
 authors = ["XenLook", "Hyunwoo Nam"]
 edition = "2021"
 rust-version = "1.89"

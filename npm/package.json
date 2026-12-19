@@ -1,6 +1,6 @@
 {
   "name": "xenseal",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Post-quantum file signatures (RFC 10073 ML-DSA-65 + Ed25519). Runs the XenSeal CLI with npx.",
   "bin": { "xenseal": "bin/xenseal.js" },
   "files": ["bin/", "README.md", "LICENSE-MIT", "LICENSE-APACHE"],
