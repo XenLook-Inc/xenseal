@@ -109,10 +109,26 @@ jobs:
       - name: Pack and install the npm package locally
         if: steps.pin.outputs.skip != '1'
         run: |
-          cd npm && npm pack --pack-destination "$RUNNER_TEMP"
+          cd npm && npm pack --json --pack-destination "$RUNNER_TEMP" > "$RUNNER_TEMP/pack.json"
           mkdir "$RUNNER_TEMP/proj" && cd "$RUNNER_TEMP/proj"
-          npm init -y > /dev/null
-          npm install "$RUNNER_TEMP"/xenseal-*.tgz
+          # Write a lockfile that pins the packed tarball's sha512, then
+          # `npm ci` installs it and rejects any other bytes (EINTEGRITY).
+          node -e '
+            const fs = require("fs");
+            const [p] = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
+            const pkg = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
+            const spec = "file:../" + p.filename;
+            fs.writeFileSync("package.json", JSON.stringify({ name: "proj", private: true, dependencies: { xenseal: spec } }, null, 2));
+            fs.writeFileSync("package-lock.json", JSON.stringify({
+              name: "proj", lockfileVersion: 3, requires: true,
+              packages: {
+                "": { name: "proj", dependencies: { xenseal: spec } },
+                "node_modules/xenseal": { version: p.version, resolved: spec, integrity: p.integrity,
+                  license: pkg.license, bin: pkg.bin, engines: pkg.engines },
+              },
+            }, null, 2));
+          ' "$RUNNER_TEMP/pack.json" "$GITHUB_WORKSPACE/npm/package.json"
+          npm ci
       - name: Sign and verify through npx
         if: steps.pin.outputs.skip != '1'
         working-directory: ${{ runner.temp }}/proj
