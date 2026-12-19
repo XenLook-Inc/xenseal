@@ -66,6 +66,13 @@ jobs:
         env:
           RUSTDOCFLAGS: -D warnings
       - run: cargo publish --locked --dry-run -p xenseal
+      - name: versions match (crate, npm package, npm launcher)
+        run: |
+          crate=$(grep -m1 '^version' cli/Cargo.toml | cut -d'"' -f2)
+          pkg=$(node -p "require('./npm/package.json').version")
+          launcher=$(sed -n 's/^const VERSION = "\(.*\)";$/\1/p' npm/bin/xenseal.js)
+          echo "crate=$crate npm=$pkg launcher=$launcher"
+          test "$crate" = "$pkg" && test "$pkg" = "$launcher"
 
   backends:
     # Optional ML-DSA backends. Each run includes a cross-check against the
